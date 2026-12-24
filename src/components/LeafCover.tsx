@@ -9,6 +9,8 @@ import { dateText, muhurthamText } from '../lib/eventTime';
 
 gsap.registerPlugin(useGSAP);
 
+const BUDS = Array.from({ length: 16 }, (_, i) => i + 1);
+
 interface Props {
   data: WeddingData;
   lang: Language;
@@ -46,6 +48,19 @@ export function LeafCover({ data, lang, onLang, open, onOpened }: Props) {
           .to('.tie-left', { xPercent: -110, rotation: -7, duration: 0.7, ease: 'power2.in' }, 0)
           .to('.tie-right', { xPercent: 110, rotation: 6, duration: 0.7, ease: 'power2.in' }, 0)
           .to('.cover-pull', { autoAlpha: 0, duration: 0.25 }, 0.1)
+          // The garland opens and a few jasmine buds drop off it.
+          .set('.fallen', { autoAlpha: 1 }, 0.15)
+          .to(
+            '.fallen i',
+            {
+              y: () => height() * gsap.utils.random(0.3, 0.6),
+              x: () => gsap.utils.random(-50, 50),
+              rotation: () => gsap.utils.random(-260, 260),
+              duration: () => gsap.utils.random(0.9, 1.6),
+              ease: 'power1.in',
+            },
+            0.15,
+          )
           // Leaf edge and roll share one distance and one ease, so they never part.
           .fromTo('.cover-sheet', { '--rolled': '0%' }, { '--rolled': '120%', duration: 1.8 }, 0.45)
           .fromTo('.cover-roll', { y: 0 }, { y: () => -height() * 1.2, duration: 1.8 }, 0.45)
@@ -98,7 +113,6 @@ export function LeafCover({ data, lang, onLang, open, onOpened }: Props) {
           <LanguageSwitch lang={lang} onLang={onLang} />
         </div>
         <div className="cover-words">
-          <p className="cover-invocation">{data.invocation}</p>
           <p ref={names} className="names cover-names">
             <span>{data.groom.name}</span>
             <span>{data.bride.name}</span>
@@ -117,6 +131,11 @@ export function LeafCover({ data, lang, onLang, open, onOpened }: Props) {
         <div className="cover-tie">
           <span className="tie tie-left" aria-hidden="true" />
           <span className="tie tie-right" aria-hidden="true" />
+          <span className="fallen" aria-hidden="true">
+            {BUDS.map(bud => (
+              <i key={bud} style={{ left: `${(bud * 37) % 97}%` }} />
+            ))}
+          </span>
           <div className="cover-pull">
             <SlideCommit
               key={open ? 'open' : 'closed'}

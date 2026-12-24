@@ -31,7 +31,7 @@ function collect(root: HTMLElement): Point[] {
         const at = x + w * 0.2;
         const margin = root.querySelector<HTMLElement>('.gutter-hero');
         const edge = margin ? box(margin).x : base.width;
-        points.push([-10, cy + 4], [x, cy + 2], [at - r, cy + r], [at + r, cy], [at, cy - r], [at - r, cy], [at + r, cy + r], [x + w * 0.6, cy], [x + w * 0.95, cy], [Math.min(x + w + 30, edge), cy + h * 1.5]);
+        points.push([-10, cy + 4], [x, cy + 2], [at - r, cy + r], [at + r, cy], [at, cy - r], [at - r, cy], [at + r, cy + r], [x + w * 0.6, cy], [x + w * 0.9, cy - 2], [Math.min(x + w + 14, edge), cy + h * 0.45], [Math.min(x + w + 30, edge), cy + h * 1.5]);
         break;
       }
       case 'down': {
@@ -46,6 +46,29 @@ function collect(root: HTMLElement): Point[] {
           points.push(w > h ? [x + w - (w * i) / 5, cy + sway] : [cx + sway, y + (h * i) / 5]);
         }
         break;
+      case 'cross':
+        // Back in from the right, over the heading, and down the left margin.
+        points.push([base.width + 24, y - 60], [base.width * 0.75, y + 4], [base.width * 0.4, y - 4], [x + 34, y + 4], [x, y + 34], [x, y + h]);
+        break;
+      case 'off-left':
+        // Out of sight beside the page while a section needs its full width.
+        points.push([-24, y], [-24, y + 30], [-24, y + h - 30], [-24, y + h]);
+        break;
+      case 'twist': {
+        // A small turn in the thread at each ceremony.
+        const r = h / 2;
+        points.push([cx, cy - r * 2.6], [cx - r * 0.3, cy + r * 0.5], [cx + r * 0.5, cy + r], [cx + r, cy], [cx + r * 0.3, cy - r * 0.8], [cx - r * 0.7, cy - r * 0.3], [cx - r * 0.3, cy + r * 1.2], [cx, cy + r * 2.8]);
+        break;
+      }
+      case 'bow': {
+        // Tied again at the end.
+        const a = w / 2;
+        points.push([-10, cy + h * 0.25], [cx - a * 1.5, cy + h * 0.3], [cx - a * 0.12, cy + h * 0.04]);
+        points.push([cx + a * 0.5, cy - h * 0.42], [cx + a, cy - h * 0.3], [cx + a * 0.8, cy + h * 0.16], [cx, cy + h * 0.06]);
+        points.push([cx - a * 0.8, cy + h * 0.16], [cx - a, cy - h * 0.3], [cx - a * 0.5, cy - h * 0.42], [cx + a * 0.12, cy + h * 0.04]);
+        points.push([cx + a * 1.5, cy + h * 0.3], [base.width + 10, cy + h * 0.25]);
+        break;
+      }
       case 'loop': {
         // Once around the date. It leaves towards the muhurtham: beside it on wide screens, below it on phones.
         const em = parseFloat(getComputedStyle(el).fontSize);
@@ -125,8 +148,8 @@ export function Thread({ layoutKey, active }: { layoutKey: string; active: boole
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const total = paths[0].getTotalLength();
         // How much thread is laid out by the time the reader reaches each height.
-        const samples = Array.from({ length: 400 }, (_, i) => {
-          const at = (i / 399) * total;
+        const samples = Array.from({ length: 900 }, (_, i) => {
+          const at = (i / 899) * total;
           return { at, y: paths[0].getPointAtLength(at).y };
         });
         let deepest = 0;

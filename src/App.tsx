@@ -4,6 +4,10 @@ import { LeafCover } from './components/LeafCover';
 import { Hero } from './components/Hero';
 import { Families } from './components/Families';
 import { DateAndMuhurtham } from './components/DateAndMuhurtham';
+import { Schedule } from './components/Schedule';
+import { Gallery } from './components/Gallery';
+import { Venue } from './components/Venue';
+import { Closing } from './components/Closing';
 import { Thread } from './components/Thread';
 
 export default function App() {
@@ -39,6 +43,10 @@ export default function App() {
         <Hero data={data} lang={lang} onLang={setLang} onClose={handleClose} />
         <Families data={data} />
         <DateAndMuhurtham data={data} lang={lang} />
+        <Schedule data={data} lang={lang} />
+        <Gallery data={data} lang={lang} />
+        <Venue data={data} lang={lang} />
+        <Closing data={data} lang={lang} />
       </main>
       <LeafCover data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
     </>

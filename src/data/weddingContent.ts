@@ -31,8 +31,6 @@ export interface TimelineEvent {
 }
 
 export interface WeddingData {
-  invocation: string;
-  tagline: string;
   groom: {
     name: string;
     sub: string;
@@ -100,8 +98,6 @@ export interface WeddingData {
 
 export const weddingContent: Record<Language, WeddingData> = {
   ml: {
-    invocation: "ഓം ശ്രീ ഗണേശായ നമഃ",
-    tagline: "സുമംഗലീ ഭവഃ",
     groom: {
       name: "അനന്തു",
       sub: "വരൻ",
@@ -163,7 +159,7 @@ export const weddingContent: Record<Language, WeddingData> = {
     buttons: {
       viewInvite: "ക്ഷണക്കത്ത് കാണുക",
       backToWelcome: "സ്വാഗതം",
-      getDirections: "വഴി കണ്ടെത്തുക (Google Maps)",
+      getDirections: "വഴി കണ്ടെത്തുക (Google\u00a0Maps)",
       addToCalendar: "കലണ്ടറിൽ കുറിക്കുക",
       calendarSuccess: "കലണ്ടറിലേക്ക് ചേർത്തു",
       share: "പങ്കുവെക്കുക",
@@ -192,8 +188,6 @@ export const weddingContent: Record<Language, WeddingData> = {
     },
   },
   en: {
-    invocation: "Om Sri Ganeshayanamaha",
-    tagline: "Sacred Matrimonial Union",
     groom: {
       name: "Ananthu",
       sub: "The Groom",
@@ -255,7 +249,7 @@ export const weddingContent: Record<Language, WeddingData> = {
     buttons: {
       viewInvite: "View Invitation",
       backToWelcome: "Welcome",
-      getDirections: "Get Directions (Google Maps)",
+      getDirections: "Get Directions (Google\u00a0Maps)",
       addToCalendar: "Save to Calendar",
       calendarSuccess: "Added to Calendar",
       share: "Share Invitation",
@@ -297,6 +291,17 @@ export const ui = {
     hours: 'മണിക്കൂർ',
     minutes: 'മിനിറ്റ്',
     seconds: 'സെക്കൻഡ്',
+    gallery: 'മംഗല്യ ചിത്രങ്ങൾ',
+    schedule: 'വിവാഹ ചടങ്ങുകൾ',
+    venue: 'വേദി',
+    seeVenue: 'വേദിയും മാപ്പും',
+    map: 'വേദിയുടെ മാപ്പ്',
+    enlarge: 'വലുതായി കാണുക',
+    close: 'അടയ്ക്കുക',
+    next: 'അടുത്ത ചിത്രം',
+    previous: 'മുൻ ചിത്രം',
+    copied: 'ലിങ്ക് പകർത്തി',
+    copyThis: 'ഈ ലിങ്ക് പകർത്തുക',
   },
   en: {
     pageTitle: 'Wedding invitation',
@@ -308,5 +313,16 @@ export const ui = {
     hours: 'hours',
     minutes: 'minutes',
     seconds: 'seconds',
+    gallery: 'Couple moments',
+    schedule: 'Ceremony schedule',
+    venue: 'Venue',
+    seeVenue: 'Venue and map',
+    map: 'Map of the venue',
+    enlarge: 'Enlarge',
+    close: 'Close',
+    next: 'Next photo',
+    previous: 'Previous photo',
+    copied: 'Link copied',
+    copyThis: 'Copy this link',
   },
 } satisfies Record<Language, Record<string, string>>;

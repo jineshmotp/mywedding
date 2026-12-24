@@ -1,9 +1,10 @@
 import { useRef } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, MapPin } from 'lucide-react';
 import ScrollReveal from './reactbits/ScrollReveal';
 import { LanguageSwitch } from './LanguageSwitch';
 import { useFitText } from '../lib/useFitText';
-import type { Language, WeddingData } from '../data/weddingContent';
+import { dateText } from '../lib/eventTime';
+import { ui, type Language, type WeddingData } from '../data/weddingContent';
 
 interface Props {
   data: WeddingData;
@@ -14,6 +15,7 @@ interface Props {
 
 export function Hero({ data, lang, onLang, onClose }: Props) {
   const { invitationText: text } = data;
+  const date = dateText(lang);
   const names = useRef<HTMLHeadingElement>(null);
   useFitText(names, data.groom.name + data.bride.name);
   return (
@@ -35,14 +37,20 @@ export function Hero({ data, lang, onLang, onClose }: Props) {
           alt={data.photos.hero.caption}
         />
       </div>
+      <span className="garland" aria-hidden="true" />
       <div className="hero-words">
-        <p className="invocation">{data.invocation}</p>
         <h1 ref={names} className="names" tabIndex={-1}>
           <span>{data.groom.name}</span>{' '}
           <span className="names-tie" data-thread="between" aria-hidden="true" />
           <span>{data.bride.name}</span>
         </h1>
-        <p className="tagline">{data.tagline}</p>
+        <p className="hero-when">
+          {date.day} {date.monthYear}, {date.weekday}
+        </p>
+        <a className="hero-venue" href="#venue">
+          <MapPin size={20} aria-hidden="true" />
+          {ui[lang].seeVenue}
+        </a>
       </div>
       <div className="invite">
         <h2>{text.heading}</h2>
