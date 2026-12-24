@@ -22,7 +22,8 @@ interface Props {
 }
 
 /**
- * A sealed letter. Breaking the seal lifts the flap and a painted card rises out of it. The card grows
+ * A banana-leaf parcel, tied with turmeric thread and sealed. Breaking the seal slips the thread off, the leaf
+ * folds back and a painted card rises out of it. The card grows
  * into the place it shows, the doors of the gatehouse swing in, and the visitor walks through.
  */
 export function Letter({ data, lang, onLang, open, onOpened }: Props) {
@@ -75,6 +76,9 @@ export function Letter({ data, lang, onLang, open, onOpened }: Props) {
           // The seal breaks.
           .to('.seal-left', { x: -34, y: 70, rotation: -38, autoAlpha: 0, duration: 0.65, ease: 'power2.in' }, 0)
           .to('.seal-right', { x: 34, y: 84, rotation: 42, autoAlpha: 0, duration: 0.65, ease: 'power2.in' }, 0)
+          // The thread slips off the leaf.
+          .to('.tie-h', { scaleX: 0, duration: 0.5, ease: 'power2.in' }, 0.1)
+          .to('.tie-v', { scaleY: 0, duration: 0.5, ease: 'power2.in' }, 0.15)
           // The names step aside for the flap and come back over the sky.
           .to('.cover-words', { opacity: 0, duration: 0.3, ease: 'none' }, 0.2)
           .to('.cover-words', { opacity: 1, duration: 0.45, ease: 'none' }, 2)
@@ -83,7 +87,8 @@ export function Letter({ data, lang, onLang, open, onOpened }: Props) {
           .set('.flap', { zIndex: 2 }, 0.7)
           .to('.card', { '--rise': rise, duration: 0.85, ease: 'power2.out' }, 0.85)
           // The card becomes the place it shows.
-          .to('.letter-part, .corner', { autoAlpha: 0, duration: 0.4, ease: 'none' }, 1.5)
+          .set('.letter-back', { autoAlpha: 0 }, 1.5)
+          .to('.letter-front, .flap-out, .flap-in, .corner', { autoAlpha: 0, duration: 0.4, ease: 'none' }, 1.5)
           .to('.card', { '--grown': 1, duration: 1.05, ease: 'power2.inOut' }, 1.5)
           .to('.door-left', { rotationY: 104, duration: 1.2, ease: 'power2.inOut' }, 2.45)
           .to('.door-right', { rotationY: -104, duration: 1.2, ease: 'power2.inOut' }, 2.45)
@@ -172,6 +177,8 @@ export function Letter({ data, lang, onLang, open, onOpened }: Props) {
       </div>
       {/* A press on the seal or the letter does the same as the button below. */}
       <div className="letter letter-press" aria-hidden="true" onClick={opening ? undefined : press}>
+        <span className="tie tie-v" />
+        <span className="tie tie-h" />
         <span className="seal seal-left" />
         <span className="seal seal-right" />
       </div>

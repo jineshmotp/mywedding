@@ -13,6 +13,10 @@
 .flap-out { background-image: url('/scene/letter-flap.webp'); backface-visibility: hidden; filter: drop-shadow(0 4px 5px rgb(90 50 30 / 0.3)); }
 .flap-in { background-image: url('/scene/letter-flap-in.webp'); backface-visibility: hidden; transform: rotateY(180deg) scaleX(-1) rotateX(0deg); }
 .letter-press { z-index: 6; cursor: pointer; }
+/* Turmeric thread, tied under the seal. */
+.tie { position: absolute; background: 0 0 / 100% 100%; filter: drop-shadow(0 2px 1.5px rgb(20 50 25 / 0.5)); }
+.tie-h { left: 0; top: calc(184 * var(--e)); width: 100%; height: calc(6 * var(--e)); background-image: url('/scene/thread-h.webp'); transform-origin: 100% 50%; }
+.tie-v { top: 0; left: calc(147 * var(--e)); width: calc(6 * var(--e)); height: 100%; background-image: url('/scene/thread-v.webp'); transform-origin: 50% 100%; }
 .seal { position: absolute; left: calc(103 * var(--e)); top: calc(140 * var(--e)); width: calc(94 * var(--e)); height: calc(94 * var(--e)); background: url('/scene/seal.webp') 0 0 / 100% 100%; }
 .seal-left { clip-path: polygon(0 0, 54% 0, 46% 22%, 55% 41%, 45% 62%, 53% 82%, 48% 100%, 0 100%); }
 .seal-right { clip-path: polygon(54% 0, 100% 0, 100% 100%, 48% 100%, 53% 82%, 45% 62%, 55% 41%, 46% 22%); }

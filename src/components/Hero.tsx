@@ -31,6 +31,8 @@ export function Hero({ data, lang, onLang, onClose }: Props) {
           </button>
           <LanguageSwitch lang={lang} onLang={onLang} />
         </div>
+        <div className="hero-picture">
+        <span className="hero-leaf" aria-hidden="true" />
         <div className="hero-photo">
           <img
             src={data.photos.hero.url}
@@ -40,6 +42,7 @@ export function Hero({ data, lang, onLang, onClose }: Props) {
             height={1200}
             alt={data.photos.hero.caption}
           />
+        </div>
         </div>
         <div className="hero-words">
           <h1 ref={names} className="names" tabIndex={-1}>
