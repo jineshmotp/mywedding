@@ -18,13 +18,13 @@ export function DateAndMuhurtham({ data, lang }: { data: WeddingData; lang: Lang
     return () => clearInterval(timer);
   }, []);
 
-  // The moon rises over the open courtyard as the visitor reaches it.
+  // The lotus leaf turns a little as it floats into view.
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.moon', { yPercent: 38, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top 5%', scrub: 0.6 } });
+        gsap.from('.pad-leaf', { rotation: -50, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 } });
       });
     },
     { scope: root },
@@ -32,9 +32,12 @@ export function DateAndMuhurtham({ data, lang }: { data: WeddingData; lang: Lang
 
   const words = ui[lang];
   return (
-    <section ref={root} className="date">
-      <span className="eave" aria-hidden="true" />
-      <h2 className="moon">
+    <section ref={root} className="date wash">
+      <h2 className="pad">
+        <span className="pad-leaf" aria-hidden="true" />
+        <span className="lotus lotus-a" aria-hidden="true" />
+        <span className="lotus lotus-b" aria-hidden="true" />
+        <span className="lotus lotus-c" aria-hidden="true" />
         <span className="date-day">{date.day}</span>
         <span className="date-month">{date.monthYear}</span>
         <span>{date.weekday}</span>

@@ -1,11 +1,12 @@
 // Draws the three SAMPLE engagement pictures. Replace them with the couple's own photographs.
 // npm i --no-save playwright-core, then node scripts/draw-engagement-samples.mjs
 import { chromium } from 'playwright-core';
+import { paint } from './paint.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 const pub = new URL('../public/', import.meta.url).pathname;
 const uri = f => `data:image/webp;base64,${readFileSync(pub + f).toString('base64')}`;
 const browser = await chromium.launch({ channel: 'chrome' });
-const pic = { garland: uri('images/garland.webp'), hang: uri('images/garland-hanging.webp'), lamp: uri('scene/lamp.webp') };
+const pic = { garland: uri('images/garland.webp'), hang: uri('../scripts/garland-hanging.webp'), lamp: uri('scene/lamp.webp') };
 
 let seed = 91;
 const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -57,7 +58,8 @@ for (const p of [rings, swing, plate]) {
   await page.setContent(`<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${p.w}" height="${p.h}">${defs}${p.o}</svg>`);
   await page.waitForTimeout(300);
   const png = (await page.screenshot()).toString('base64');
-  const webp = await page.evaluate(async d => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()); const c = new OffscreenCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); const u = new Uint8Array(await (await c.convertToBlob({ type: 'image/webp', quality: 0.82 })).arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); }, png);
+  await page.addScriptTag({ content: `window.paint = ${paint.toString()}` });
+  const webp = await page.evaluate(async d => { const im = await createImageBitmap(await (await fetch('data:image/png;base64,' + d)).blob()); const c = new OffscreenCanvas(im.width, im.height); const x = c.getContext('2d'); x.filter = 'saturate(.72) brightness(1.1) contrast(.9)'; x.drawImage(im, 0, 0); x.filter = 'none'; window.paint(x, im.width, im.height, { wash: 0.12, pool: 0.6 }); const u = new Uint8Array(await (await c.convertToBlob({ type: 'image/webp', quality: 0.82 })).arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); }, png);
   writeFileSync(`${pub}images/${p.name}.webp`, Buffer.from(webp, 'base64'));
   await page.close();
 }

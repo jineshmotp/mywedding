@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ui, weddingContent, type Language } from './data/weddingContent';
-import { Gate } from './components/Gate';
+import { Letter } from './components/Letter';
+import { Petals } from './components/Petals';
 import { Hero } from './components/Hero';
 import { Families } from './components/Families';
 import { DateAndMuhurtham } from './components/DateAndMuhurtham';
@@ -38,6 +39,7 @@ export default function App() {
   return (
     <>
       <main ref={mainRef} className="invitation" inert={!open}>
+        <Petals />
         <Hero data={data} lang={lang} onLang={setLang} onClose={handleClose} />
         <Families data={data} />
         <DateAndMuhurtham data={data} lang={lang} />
@@ -46,7 +48,7 @@ export default function App() {
         <Venue data={data} lang={lang} />
         <Closing data={data} lang={lang} />
       </main>
-      <Gate data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
+      <Letter data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
     </>
   );
 }

@@ -298,7 +298,8 @@ export const ui = {
   ml: {
     pageTitle: 'വിവാഹ ക്ഷണക്കത്ത്',
     language: 'ഭാഷ',
-    openDoor: 'വാതിൽ തുറക്കുക',
+    skip: 'നേരെ അകത്തേക്ക്',
+    enlargeAll: 'ചിത്രങ്ങൾ വലുതായി കാണുക',
     engagement: 'വിവാഹനിശ്ചയം',
     until: 'മുഹൂർത്തത്തിന് ഇനി',
     today: 'ഇന്നാണ് ആ ശുഭദിനം',
@@ -322,7 +323,8 @@ export const ui = {
   en: {
     pageTitle: 'Wedding invitation',
     language: 'Language',
-    openDoor: 'Open the door',
+    skip: 'Skip to the invitation',
+    enlargeAll: 'See the photos large',
     engagement: 'Engagement',
     until: 'Until the muhurtham',
     today: 'Today is the day',

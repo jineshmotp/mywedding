@@ -7,7 +7,7 @@ import { ui, type Language, type WeddingData } from '../data/weddingContent';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-/** A dark passage with one clay lamp for each ceremony. Each lamp is lit when the visitor reaches it. */
+/** One clay lamp in a wall niche for each ceremony. Each lamp is lit when the visitor reaches it. */
 export function Schedule({ data, lang }: { data: WeddingData; lang: Language }) {
   const root = useRef<HTMLElement>(null);
   useGSAP(
