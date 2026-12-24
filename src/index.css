@@ -1,0 +1,197 @@
+:root {
+  --leaf: #23602f;
+  --leaf-deep: #0f3219;
+  --leaf-new: #cfe59a;
+  --turmeric: #f2b705;
+  --turmeric-deep: #a86f00;
+  --jasmine: #f6faef;
+  --ink: #12301c;
+  --edge: clamp(22px, 6vw, 96px);
+  font-family: 'Manjari', 'Noto Sans Malayalam', 'Malayalam Sangam MN', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--jasmine);
+  -webkit-text-size-adjust: 100%;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html.is-closed, html.is-closed body { overflow: hidden; }
+body { margin: 0; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+img { display: block; max-width: 100%; }
+button, a { font: inherit; }
+:focus-visible { outline: 3px solid var(--turmeric); outline-offset: 3px; }
+h1:focus-visible { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.names { font-weight: 700; font-size: clamp(3rem, 20vw, 6rem); line-height: 1.12; }
+.names { width: fit-content; }
+.names > span { display: block; }
+.names > span:last-child { margin-left: 0.85em; }
+html[lang='en'] .names { font-size: clamp(2.8rem, 17.5vw, 6rem); line-height: 1; }
+.language .rubber-segment__item { padding-top: 3px; font-size: 0.86rem; letter-spacing: 0; }
+
+/* ---------- the tied leaf ---------- */
+.cover { position: fixed; inset: 0; z-index: 10; overflow: hidden; --pull: 0; }
+.cover[hidden] { display: none; }
+.cover-sheet {
+  --rolled: 0%;
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  overflow-x: hidden; overflow-y: auto;
+  color: var(--jasmine);
+  background: var(--leaf) url('/images/leaf-cover-phone.webp') 0 0 / 100% 100%;
+  clip-path: inset(0 0 var(--rolled) 0);
+}
+.cover-top { display: flex; justify-content: flex-end; padding: max(18px, env(safe-area-inset-top)) 18px 0; }
+.cover-words { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 20px 22px 12px calc(10vw + 26px); text-shadow: 0 1px 10px rgb(6 34 14 / 0.55); }
+.cover-invocation { color: var(--leaf-new); }
+.cover-names { margin: 0.18em 0 0.28em; }
+.cover-where { margin-top: 0.7em; max-width: 24em; }
+.cover-tie { position: relative; flex: none; display: grid; place-items: center; height: 64px; margin: 20px 0 max(56px, 9svh); }
+.tie {
+  position: absolute; top: 50%; width: 56%; height: 22px; margin-top: -11px;
+  --strand: linear-gradient(#ffd84a, #f2b705 45%, #a86f00);
+  background: var(--strand) 0 2px / 100% 5px no-repeat, var(--strand) 0 13px / 100% 5px no-repeat;
+  filter: drop-shadow(0 5px 4px rgb(4 26 10 / 0.5));
+}
+.tie-left { left: -4%; transform-origin: 0 50%; }
+.tie-right { right: -4%; transform-origin: 100% 50%; }
+.cover-pull { position: relative; z-index: 1; }
+.cover .slide-commit { --sc-font: 18px !important; transform: translateY(calc(var(--pull) * 5px)); filter: drop-shadow(0 8px 14px rgb(4 26 10 / 0.45)); }
+.cover .slide-commit__text { color: var(--jasmine); padding: 4px 18px 0 46px; }
+.cover .slide-commit__track:has(:focus-visible) { outline: 3px solid var(--jasmine); outline-offset: 4px; }
+/* The rolled part of the leaf: its pale underside, seen as a cylinder. */
+.cover-roll {
+  position: absolute; left: -2%; right: -2%; top: calc(100% - 2px); height: 17vh; transform-origin: 50% 0;
+  background:
+    linear-gradient(rgb(20 54 22 / 0.72), rgb(255 255 255 / 0.32) 26%, rgb(255 255 255 / 0) 46%, rgb(14 46 18 / 0.78) 96%),
+    repeating-linear-gradient(94deg, #86ac5c 0 5px, #7aa352 5px 9px, #93b868 9px 16px, #7fa757 16px 22px);
+  box-shadow: 0 26px 40px rgb(6 26 10 / 0.42);
+}
+
+/* ---------- invitation ---------- */
+.invitation { position: relative; overflow: hidden; }
+.invitation > section { position: relative; }
+.thread { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.thread path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.thread-main { stroke: var(--turmeric); stroke-width: 4; }
+.thread-shade { stroke: var(--turmeric-deep); stroke-width: 4; transform: translate(0.6px, 1.8px); }
+.gutter, .rib { position: absolute; width: 1px; height: 1px; pointer-events: none; }
+
+.hero-bar { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: max(18px, env(safe-area-inset-top)) 18px 0; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 3px 16px 0 12px; border: 0; border-radius: 22px; color: var(--jasmine); background: var(--leaf-deep); font-size: 0.86rem; cursor: pointer; }
+.back svg { margin-top: -3px; }
+.hero-photo { overflow: hidden; height: min(118vw, 74svh); background: var(--leaf); }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+.hero-words { padding: 30px var(--edge) 0; }
+.invocation { color: var(--leaf); }
+.hero .names { color: var(--leaf); margin-top: 0.12em; }
+.names-tie { height: 0.56em; }
+.tagline { margin-top: 0.9em; font-size: 1.16rem; color: var(--leaf); }
+.invite { position: relative; padding: 64px calc(var(--edge) + 18px) 88px var(--edge); }
+.invite h2, .date h3 { font-size: 1.62rem; line-height: 1.4; font-weight: 700; color: var(--leaf); text-wrap: balance; }
+.invite .invite-lead { margin: 22px 0 18px; }
+.invite-lead .scroll-reveal-text { font-size: 1.22rem; line-height: 1.75; font-weight: 400; }
+.gutter-hero { right: 14px; top: 0; height: 88%; }
+
+.families {
+  display: grid; grid-template-rows: 1fr 1fr; min-height: 640px;
+  color: var(--jasmine);
+  background: url('/images/leaf-laid-phone.webp') 50% 50% / 100% 100%;
+  clip-path: ellipse(135% 50% at 50% 50%);
+  text-shadow: 0 1px 10px rgb(6 34 14 / 0.6);
+}
+.family { padding: 0 var(--edge); }
+.family-groom { align-self: center; padding-top: 30px; }
+.family-bride { align-self: center; padding-bottom: 30px; text-align: right; }
+.family h2 { font-size: 2.7rem; line-height: 1.25; font-weight: 700; }
+.family small { font-size: 1.05rem; font-weight: 400; color: var(--leaf-new); }
+.parents { font-size: 1.16rem; margin: 0.25em 0 0.15em; text-wrap: balance; }
+.rib { left: 7%; width: 86%; top: 50%; }
+
+.date { padding: 96px var(--edge) 96px; }
+.gutter-date { left: 10px; top: -160px; height: 190px; }
+.date-line { display: grid; justify-items: center; gap: 30px; font-weight: 400; }
+.date-day { font-weight: 100; font-size: clamp(12rem, 58vw, 21rem); line-height: 0.74; padding: 0.13em 0.04em 0; letter-spacing: -0.04em; color: var(--leaf); }
+.date-rest { display: grid; text-align: center; font-size: 1.16rem; }
+.date-month { font-size: 2.2rem; line-height: 1.35; font-weight: 700; color: var(--leaf); }
+.muhurtham { position: relative; margin-top: 76px; }
+.gutter-muhurtham { left: calc(9px - var(--edge)); top: -130px; height: 210px; }
+.muhurtham-time { margin-top: 6px; font-size: 1.16rem; }
+.muhurtham-line { position: relative; height: 120px; margin-top: 26px; }
+.muhurtham-coil { position: absolute; left: 24%; right: 24%; top: 14px; height: 38px; }
+.tick { position: absolute; top: 74px; transform: translateX(-50%); font-weight: 700; font-size: 1.16rem; }
+.tick-a { left: 24%; }
+.tick-b { left: 76%; }
+
+.status { margin-top: 44px; }
+.status-after { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font-size: 1.16rem; }
+.status-count { font-size: 2.2rem; font-weight: 700; color: var(--leaf); }
+.status-today { font-size: 2.2rem; line-height: 1.35; font-weight: 700; color: var(--leaf); }
+.countdown { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; max-width: 460px; margin: 8px 0 30px; }
+.countdown > div { display: flex; flex-direction: column-reverse; }
+.countdown dt { font-size: 0.92rem; }
+.countdown dd { font-size: 2.6rem; line-height: 1.2; font-weight: 700; color: var(--leaf); }
+.calendar { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 24px 0 20px; border-radius: 26px; color: var(--jasmine); background: var(--leaf); text-decoration: none; }
+.calendar svg { margin-top: -4px; }
+.calendar:hover, .back:hover { background: #17471f; }
+
+@media (min-width: 640px) and (max-width: 959px) {
+  .hero-photo { height: 62svh; }
+  .hero-photo img { object-position: 50% 26%; }
+}
+
+@media (min-width: 768px) {
+  .names, html[lang='en'] .names { font-size: clamp(6rem, 9.6vw, 10.5rem); }
+  .cover-sheet { background-image: url('/images/leaf-cover-wide.webp'); }
+  .cover-words { padding-left: calc(12vw + 56px); }
+  .cover-invocation, .cover-when, .cover-where { font-size: 1.25rem; }
+  .cover-top, .hero-bar { padding: 28px 32px 0; }
+  .invite { padding-right: 26%; }
+  .families {
+    grid-template: 1fr / 1fr 1fr; min-height: 560px;
+    background-image: url('/images/leaf-laid-wide.webp');
+    clip-path: ellipse(115% 50% at 50% 50%);
+    margin-top: -34px;
+  }
+  .family-groom { padding: 0 clamp(40px, 5vw, 90px) 0 var(--edge); text-align: right; }
+  .family-bride { padding: 0 var(--edge) 0 clamp(40px, 5vw, 90px); text-align: left; }
+  .family h2 { font-size: clamp(3rem, 5vw, 5rem); }
+  .parents { font-size: 1.3rem; }
+  .rib { left: 50%; width: 1px; top: 4%; height: 92%; }
+  .gutter-date { top: 30px; height: 50px; }
+}
+
+@media (min-width: 960px) {
+  :root { font-size: 20px; }
+  .hero { display: grid; grid-template: auto auto / 54fr 46fr; }
+  .hero-photo { grid-area: 1 / 2 / 3 / 3; height: auto; min-height: 100svh; }
+  .hero-photo img { position: absolute; width: 46%; right: 0; top: 0; height: 100%; object-position: 50% 30%; }
+  .hero-bar { right: 46%; }
+  .hero-words { padding-top: 130px; }
+  .hero .names { font-size: clamp(6rem, 9vw, 9.5rem); }
+  .invite { padding: 56px 90px 120px var(--edge); max-width: 760px; }
+  .gutter-hero { right: 24px; top: 0; height: 84%; }
+  .cover-names, html[lang='en'] .cover-names { font-size: min(13.5vw, 20svh); }
+  .date { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8vw; align-items: center; padding-block: 150px 130px; }
+  .date-line { grid-row: 1 / 3; }
+  .gutter-date, .gutter-muhurtham { display: none; }
+  .muhurtham { margin-top: 0; }
+}
+
+/* Very small phones, and phones held sideways: the knot must always be in reach. */
+.cover-tie { position: sticky; bottom: 20px; }
+@media (max-width: 345px) {
+  .cover .slide-commit { --sc-font: 15px !important; }
+  .cover-words { padding-right: 12px; }
+}
+@media (max-height: 520px) {
+  .cover-top { position: absolute; right: 0; }
+  .cover-words { padding-block: 16px 0; }
+  .cover-names, html[lang='en'] .cover-names { display: flex; gap: 0.35em; font-size: 17svh; }
+  .cover-names > span:last-child { margin-left: 0; }
+  .cover-invocation, .cover-when, .cover-where { font-size: 1rem; line-height: 1.45; }
+  .cover-where { margin-top: 0.2em; }
+  .cover-tie { margin: 10px 0 18px; }
+}
