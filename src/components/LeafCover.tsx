@@ -4,6 +4,7 @@ import { useGSAP } from '@gsap/react';
 import SlideCommit from './reactbits/SlideCommit';
 import { LanguageSwitch } from './LanguageSwitch';
 import type { Language, WeddingData } from '../data/weddingContent';
+import { useFitText } from '../lib/useFitText';
 import { dateText, muhurthamText } from '../lib/eventTime';
 
 gsap.registerPlugin(useGSAP);
@@ -22,6 +23,8 @@ export function LeafCover({ data, lang, onLang, open, onOpened }: Props) {
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const fallback = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [width, setWidth] = useState(() => Math.min(320, window.innerWidth - 72));
+  const names = useRef<HTMLParagraphElement>(null);
+  useFitText(names, data.groom.name + data.bride.name, 0.52);
   const date = dateText(lang);
 
   useEffect(() => {
@@ -96,7 +99,7 @@ export function LeafCover({ data, lang, onLang, open, onOpened }: Props) {
         </div>
         <div className="cover-words">
           <p className="cover-invocation">{data.invocation}</p>
-          <p className="names cover-names">
+          <p ref={names} className="names cover-names">
             <span>{data.groom.name}</span>
             <span>{data.bride.name}</span>
           </p>

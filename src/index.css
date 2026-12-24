@@ -24,7 +24,7 @@ button, a { font: inherit; }
 h1:focus-visible { outline: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.names { font-weight: 700; font-size: clamp(3rem, 20vw, 6rem); line-height: 1.12; }
+.names { font-weight: 700; font-size: clamp(3rem, 20vw, 6rem); line-height: 1.2; }
 .names { width: fit-content; }
 .names > span { display: block; }
 .names > span:last-child { margin-left: 0.85em; }
@@ -87,7 +87,7 @@ html[lang='en'] .names { font-size: clamp(2.8rem, 17.5vw, 6rem); line-height: 1;
 .hero-words { padding: 30px var(--edge) 0; }
 .invocation { color: var(--leaf); }
 .hero .names { color: var(--leaf); margin-top: 0.12em; }
-.names-tie { height: 0.56em; }
+.names-tie { height: max(0.5em, 44px); }
 .tagline { margin-top: 0.9em; font-size: 1.16rem; color: var(--leaf); }
 .invite { position: relative; padding: 64px calc(var(--edge) + 18px) 88px var(--edge); }
 .invite h2, .date h3 { font-size: 1.62rem; line-height: 1.4; font-weight: 700; color: var(--leaf); text-wrap: balance; }
@@ -106,7 +106,7 @@ html[lang='en'] .names { font-size: clamp(2.8rem, 17.5vw, 6rem); line-height: 1;
 .family-groom { align-self: center; padding-top: 30px; }
 .family-bride { align-self: center; padding-bottom: 30px; text-align: right; }
 .family h2 { font-size: 2.7rem; line-height: 1.25; font-weight: 700; }
-.family small { font-size: 1.05rem; font-weight: 400; color: var(--leaf-new); }
+.family small { white-space: nowrap; font-size: 1.05rem; font-weight: 400; color: var(--leaf-new); }
 .parents { font-size: 1.16rem; margin: 0.25em 0 0.15em; text-wrap: balance; }
 .rib { left: 7%; width: 86%; top: 50%; }
 
@@ -132,7 +132,7 @@ html[lang='en'] .names { font-size: clamp(2.8rem, 17.5vw, 6rem); line-height: 1;
 .countdown { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; max-width: 460px; margin: 8px 0 30px; }
 .countdown > div { display: flex; flex-direction: column-reverse; }
 .countdown dt { font-size: 0.92rem; }
-.countdown dd { font-size: 2.6rem; line-height: 1.2; font-weight: 700; color: var(--leaf); }
+.countdown dd { font-size: clamp(1.9rem, 9.4vw, 2.6rem); line-height: 1.2; font-weight: 700; color: var(--leaf); }
 .calendar { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 24px 0 20px; border-radius: 26px; color: var(--jasmine); background: var(--leaf); text-decoration: none; }
 .calendar svg { margin-top: -4px; }
 .calendar:hover, .back:hover { background: #17471f; }

@@ -1,16 +1,24 @@
 /*
- * Everything the invitation says lives in this one file.
+ * SAMPLE CONTENT. The people, date, venue and phone numbers here are placeholders.
  *
- * TO CONFIRM WITH THE FAMILY (may be sample data): names, parents, places, phone
- * numbers, venue, the date and muhurtham, and the Kollam era date.
+ * To put in the real details, change only this file:
+ *   1. `event`: date and times. Weekday, month, countdown and calendar link follow by themselves.
+ *   2. `groom` and `bride`: name, parents, residence, in both `ml` and `en`.
+ *   3. `date.malayalamEra`: the Kollam era date, checked against a panchangam. Left out until then.
+ *   4. `venue` and `timeline`, in both languages.
+ *   5. `rsvp.contacts`: real numbers. Only then set `phoneLinksLive` to true.
+ *   6. `photos`: the couple's own pictures, in public/images. The first also has a 640 px copy.
  */
+
+/** Sample numbers may belong to strangers, so no call or WhatsApp links until this is true. */
+export const phoneLinksLive: boolean = false;
 
 /** The only place the date and time are set. Countdown, calendar link and all date text use it. */
 export const event = {
-  muhurthamStart: '2026-10-25T09:30:00+05:30',
-  muhurthamEnd: '2026-10-25T10:15:00+05:30',
+  muhurthamStart: '2027-04-25T09:30:00+05:30',
+  muhurthamEnd: '2027-04-25T10:15:00+05:30',
   /** End of the calendar entry. */
-  calendarEnd: '2026-10-25T14:00:00+05:30',
+  calendarEnd: '2027-04-25T14:00:00+05:30',
 };
 
 export type Language = 'en' | 'ml';
@@ -38,7 +46,7 @@ export interface WeddingData {
     residence: string;
   };
   /** Day, month and weekday come from `event` below. Only the Kollam era date is typed by hand. */
-  date: { malayalamEra: string };
+  date: { malayalamEra?: string };
   /** The time itself comes from `event` below. */
   muhurtham: { label: string };
   venue: {
@@ -106,9 +114,7 @@ export const weddingContent: Record<Language, WeddingData> = {
       parents: "ശ്രീ മുരളീധരൻ പിള്ള & ശ്രീമതി രാധിക",
       residence: "തൃപ്പൂണിത്തുറ, കൊച്ചി",
     },
-    date: {
-      malayalamEra: "കൊല്ലവർഷം 1202 തുലാം 9",
-    },
+    date: {},
     muhurtham: {
       label: "സുമംഗലീ മുഹൂർത്തം",
     },
@@ -200,9 +206,7 @@ export const weddingContent: Record<Language, WeddingData> = {
       parents: "D/o Sri. Muralidharan Pillai & Smt. Radhika",
       residence: "Tripunithura, Kochi",
     },
-    date: {
-      malayalamEra: "Kollam Era 1202 Thulam 9",
-    },
+    date: {},
     muhurtham: {
       label: "Auspicious Muhurtham",
     },

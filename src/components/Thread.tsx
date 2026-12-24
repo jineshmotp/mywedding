@@ -29,7 +29,9 @@ function collect(root: HTMLElement): Point[] {
         // Under the first name, one small twist, and out above the second.
         const r = h * 0.3;
         const at = x + w * 0.2;
-        points.push([-10, cy + 4], [x, cy + 2], [at - r, cy + r], [at + r, cy], [at, cy - r], [at - r, cy], [at + r, cy + r], [x + w * 0.6, cy], [x + w * 0.95, cy], [x + w + 30, cy + h * 1.5]);
+        const margin = root.querySelector<HTMLElement>('.gutter-hero');
+        const edge = margin ? box(margin).x : base.width;
+        points.push([-10, cy + 4], [x, cy + 2], [at - r, cy + r], [at + r, cy], [at, cy - r], [at - r, cy], [at + r, cy + r], [x + w * 0.6, cy], [x + w * 0.95, cy], [Math.min(x + w + 30, edge), cy + h * 1.5]);
         break;
       }
       case 'down': {

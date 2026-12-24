@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { ArrowUp } from 'lucide-react';
 import ScrollReveal from './reactbits/ScrollReveal';
 import { LanguageSwitch } from './LanguageSwitch';
+import { useFitText } from '../lib/useFitText';
 import type { Language, WeddingData } from '../data/weddingContent';
 
 interface Props {
@@ -12,6 +14,8 @@ interface Props {
 
 export function Hero({ data, lang, onLang, onClose }: Props) {
   const { invitationText: text } = data;
+  const names = useRef<HTMLHeadingElement>(null);
+  useFitText(names, data.groom.name + data.bride.name);
   return (
     <section className="hero">
       <div className="hero-bar">
@@ -33,7 +37,7 @@ export function Hero({ data, lang, onLang, onClose }: Props) {
       </div>
       <div className="hero-words">
         <p className="invocation">{data.invocation}</p>
-        <h1 className="names" tabIndex={-1}>
+        <h1 ref={names} className="names" tabIndex={-1}>
           <span>{data.groom.name}</span>{' '}
           <span className="names-tie" data-thread="between" aria-hidden="true" />
           <span>{data.bride.name}</span>

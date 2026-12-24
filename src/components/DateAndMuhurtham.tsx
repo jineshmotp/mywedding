@@ -24,7 +24,7 @@ export function DateAndMuhurtham({ data, lang }: { data: WeddingData; lang: Lang
         <span className="date-rest">
           <span className="date-month">{date.monthYear}</span>
           <span>{date.weekday}</span>
-          <span className="date-era">{data.date.malayalamEra}</span>
+          {data.date.malayalamEra && <span className="date-era">{data.date.malayalamEra}</span>}
         </span>
       </h2>
 
