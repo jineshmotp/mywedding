@@ -9,11 +9,13 @@ gsap.registerPlugin(useGSAP);
 export function Gallery({ data, lang }: { data: WeddingData; lang: Language }) {
   const words = ui[lang];
   // The wide photograph leads, the two upright ones share a row.
-  const photos = [
+  const wedding = [
     { ...data.photos.celebration, width: 1200, height: 896 },
     { ...data.photos.ceremony, width: 896, height: 1200 },
     { ...data.photos.hero, width: 896, height: 1200 },
   ];
+  const engagement = data.photos.engagement;
+  const photos = [...wedding, ...engagement];
   const [shown, setShown] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const swipeFrom = useRef<number | null>(null);
@@ -44,20 +46,29 @@ export function Gallery({ data, lang }: { data: WeddingData; lang: Language }) {
     if (from !== null && Math.abs(e.clientX - from) > 45) step(e.clientX < from ? 1 : -1);
   };
 
+  const frames = (items: typeof photos, from = 0) => (
+    <div className="gallery-row">
+      {items.map((item, i) => (
+        <figure key={item.url} style={{ flexGrow: item.width / item.height }}>
+          <button type="button" onClick={() => open(from + i)} aria-label={`${words.enlarge}: ${item.caption}`}>
+            <img src={item.url} width={item.width} height={item.height} alt="" loading="lazy" />
+          </button>
+          <figcaption>{item.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+
   return (
     <section className="gallery">
-      <span className="away" data-thread="off-left" aria-hidden="true" />
       <h2>{words.gallery}</h2>
-      <div className="gallery-row">
-        {photos.map((item, i) => (
-          <figure key={item.url} style={{ flexGrow: item.width / item.height }}>
-            <button type="button" onClick={() => open(i)} aria-label={`${words.enlarge}: ${item.caption}`}>
-              <img src={item.url} width={item.width} height={item.height} alt="" loading="lazy" />
-            </button>
-            <figcaption>{item.caption}</figcaption>
-          </figure>
-        ))}
-      </div>
+      {frames(wedding)}
+      {engagement.length > 0 && (
+        <>
+          <h2>{words.engagement}</h2>
+          {frames(engagement, wedding.length)}
+        </>
+      )}
 
       <dialog
         ref={dialog}

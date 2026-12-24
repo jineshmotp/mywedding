@@ -5,7 +5,6 @@ export function Venue({ data, lang }: { data: WeddingData; lang: Language }) {
   const { venue } = data;
   return (
     <section className="venue" id="venue">
-      <span className="away" data-thread="off-left" aria-hidden="true" />
       <div className="venue-words">
         <h2>{ui[lang].venue}</h2>
         <p className="venue-name">{venue.name}</p>
@@ -21,7 +20,8 @@ export function Venue({ data, lang }: { data: WeddingData; lang: Language }) {
           {data.buttons.getDirections}
         </a>
       </div>
-      <iframe
+      <div className="window">
+        <iframe
         className="venue-map"
         key={lang}
         title={ui[lang].map}
@@ -29,6 +29,7 @@ export function Venue({ data, lang }: { data: WeddingData; lang: Language }) {
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
       />
+      </div>
     </section>
   );
 }

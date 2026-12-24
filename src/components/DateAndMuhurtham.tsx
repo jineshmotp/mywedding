@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { CalendarPlus } from 'lucide-react';
 import Counter from './reactbits/Counter';
 import { ui, type Language, type WeddingData } from '../data/weddingContent';
-import { calendarUrl, currentTime, dateText, eventStatus, muhurthamClock, muhurthamText } from '../lib/eventTime';
+import { calendarUrl, currentTime, dateText, eventStatus, muhurthamText } from '../lib/eventTime';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function DateAndMuhurtham({ data, lang }: { data: WeddingData; lang: Language }) {
   const date = dateText(lang);
@@ -13,30 +18,32 @@ export function DateAndMuhurtham({ data, lang }: { data: WeddingData; lang: Lang
     return () => clearInterval(timer);
   }, []);
 
+  // The moon rises over the open courtyard as the visitor reaches it.
+  const root = useRef<HTMLElement>(null);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.moon', { yPercent: 38, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'top 5%', scrub: 0.6 } });
+      });
+    },
+    { scope: root },
+  );
+
   const words = ui[lang];
   return (
-    <section className="date">
-      <span className="gutter gutter-date" data-thread="down" aria-hidden="true" />
-      <h2 className="date-line">
-        <span className="date-day" data-thread="loop">
-          {date.day}
-        </span>
-        <span className="date-rest">
-          <span className="date-month">{date.monthYear}</span>
-          <span>{date.weekday}</span>
-          {data.date.malayalamEra && <span className="date-era">{data.date.malayalamEra}</span>}
-        </span>
+    <section ref={root} className="date">
+      <span className="eave" aria-hidden="true" />
+      <h2 className="moon">
+        <span className="date-day">{date.day}</span>
+        <span className="date-month">{date.monthYear}</span>
+        <span>{date.weekday}</span>
+        {data.date.malayalamEra && <span className="date-era">{data.date.malayalamEra}</span>}
       </h2>
 
       <div className="muhurtham">
-        <span className="gutter gutter-muhurtham" data-thread="down" aria-hidden="true" />
         <h3>{data.muhurtham.label}</h3>
         <p className="muhurtham-time">{muhurthamText(lang)}</p>
-        <div className="muhurtham-line" aria-hidden="true">
-          <span className="muhurtham-coil" data-thread="coil" />
-          <span className="tick tick-a">{muhurthamClock.start}</span>
-          <span className="tick tick-b">{muhurthamClock.end}</span>
-        </div>
       </div>
 
       <div className="status" data-phase={status.phase}>

@@ -1,8 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/manjari/400.css';
-import '@fontsource/manjari/700.css';
-import '@fontsource/manjari/100.css';
+import '@fontsource/gayathri/400.css';
+import '@fontsource/gayathri/700.css';
 import './index.css';
 import App from './App';
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ui, weddingContent, type Language } from './data/weddingContent';
-import { LeafCover } from './components/LeafCover';
+import { Gate } from './components/Gate';
 import { Hero } from './components/Hero';
 import { Families } from './components/Families';
 import { DateAndMuhurtham } from './components/DateAndMuhurtham';
@@ -8,7 +8,6 @@ import { Schedule } from './components/Schedule';
 import { Gallery } from './components/Gallery';
 import { Venue } from './components/Venue';
 import { Closing } from './components/Closing';
-import { Thread } from './components/Thread';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('ml');
@@ -39,7 +38,6 @@ export default function App() {
   return (
     <>
       <main ref={mainRef} className="invitation" inert={!open}>
-        <Thread layoutKey={lang} active={open} />
         <Hero data={data} lang={lang} onLang={setLang} onClose={handleClose} />
         <Families data={data} />
         <DateAndMuhurtham data={data} lang={lang} />
@@ -48,7 +46,7 @@ export default function App() {
         <Venue data={data} lang={lang} />
         <Closing data={data} lang={lang} />
       </main>
-      <LeafCover data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
+      <Gate data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
     </>
   );
 }

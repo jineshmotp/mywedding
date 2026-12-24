@@ -16,10 +16,10 @@ export function LanguageSwitch({ lang, onLang }: { lang: Language; onLang: (lang
       size="lg"
       radius={22}
       equalSlots={false}
-      trackColor="#0f3219"
-      thumbColor="#f6faef"
-      textColor="#f6faef"
-      activeTextColor="#0f3219"
+      trackColor="#2a1650"
+      thumbColor="#fff6dd"
+      textColor="#fff6dd"
+      activeTextColor="#2a1650"
       aria-label={ui[lang].language}
     />
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MessageCircle, Phone, Share2 } from 'lucide-react';
 import { phoneLinksLive, ui, type Language, type WeddingData } from '../data/weddingContent';
+import { Backdrop } from './Backdrop';
 import { dateText } from '../lib/eventTime';
 
 export function Closing({ data, lang }: { data: WeddingData; lang: Language }) {
@@ -54,8 +55,9 @@ export function Closing({ data, lang }: { data: WeddingData; lang: Language }) {
           })}
         </ul>
       </div>
-      <div className="farewell">
-        <span className="bow" data-thread="bow" aria-hidden="true" />
+      <div className="farewell outside">
+        <Backdrop lamps={false} />
+        <div className="farewell-words">
         <p className="farewell-note">{data.rsvp.note}</p>
         <p>{data.invitationText.closing}</p>
         <button type="button" className="share" onClick={share}>
@@ -70,6 +72,7 @@ export function Closing({ data, lang }: { data: WeddingData; lang: Language }) {
             </>
           )}
         </p>
+        </div>
       </div>
     </section>
   );

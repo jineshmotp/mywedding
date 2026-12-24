@@ -8,6 +8,8 @@
  *   4. `venue` and `timeline`, in both languages.
  *   5. `rsvp.contacts`: real numbers. Only then set `phoneLinksLive` to true.
  *   6. `photos`: the couple's own pictures, in public/images. The first also has a 640 px copy.
+ *   7. `photos.engagement`: the three pictures there are SAMPLE DRAWINGS. Put the real engagement
+ *      photographs in public/images and list them; an empty list hides that part of the gallery.
  */
 
 /** Sample numbers may belong to strangers, so no call or WhatsApp links until this is true. */
@@ -85,6 +87,8 @@ export interface WeddingData {
       url: string;
       caption: string;
     };
+    /** Shown as its own group in the gallery. Leave empty to hide it. */
+    engagement: { url: string; caption: string; width: number; height: number }[];
   };
   rsvp: {
     title: string;
@@ -177,6 +181,11 @@ export const weddingContent: Record<Language, WeddingData> = {
         url: "/images/couple_3.webp",
         caption: "സ്നേഹവും പ്രാർത്ഥനയും നിറഞ്ഞ ദിനം",
       },
+      engagement: [
+        { url: "/images/engagement_1.webp", caption: "മോതിരം മാറൽ", width: 1200, height: 896 },
+        { url: "/images/engagement_2.webp", caption: "വിവാഹനിശ്ചയ വേദി", width: 896, height: 1200 },
+        { url: "/images/engagement_3.webp", caption: "താംബൂലം", width: 896, height: 1200 },
+      ],
     },
     rsvp: {
       title: "ബന്ധപ്പെടേണ്ട നമ്പറുകൾ",
@@ -267,6 +276,11 @@ export const weddingContent: Record<Language, WeddingData> = {
         url: "/images/couple_3.webp",
         caption: "Surrounded by smiles, blessings, and grace",
       },
+      engagement: [
+        { url: "/images/engagement_1.webp", caption: "Exchange of rings", width: 1200, height: 896 },
+        { url: "/images/engagement_2.webp", caption: "The engagement stage", width: 896, height: 1200 },
+        { url: "/images/engagement_3.webp", caption: "Thamboolam", width: 896, height: 1200 },
+      ],
     },
     rsvp: {
       title: "Contact & RSVP",
@@ -284,6 +298,8 @@ export const ui = {
   ml: {
     pageTitle: 'വിവാഹ ക്ഷണക്കത്ത്',
     language: 'ഭാഷ',
+    openDoor: 'വാതിൽ തുറക്കുക',
+    engagement: 'വിവാഹനിശ്ചയം',
     until: 'മുഹൂർത്തത്തിന് ഇനി',
     today: 'ഇന്നാണ് ആ ശുഭദിനം',
     since: 'ആ ശുഭദിനം കഴിഞ്ഞിട്ട്',
@@ -306,6 +322,8 @@ export const ui = {
   en: {
     pageTitle: 'Wedding invitation',
     language: 'Language',
+    openDoor: 'Open the door',
+    engagement: 'Engagement',
     until: 'Until the muhurtham',
     today: 'Today is the day',
     since: 'Since the wedding day',
