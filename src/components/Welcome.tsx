@@ -115,10 +115,14 @@ export function Welcome({ data, lang, onLang, open, onOpened }: Props) {
         <div className="welcome-air" aria-hidden="true">
           <img src="/images/couple_main-640.webp" alt="" />
         </div>
-        <div className="welcome-photo">
+        <div className={data.photos.hero.cut ? 'welcome-photo is-cut' : 'welcome-photo'}>
           <img
-            src={data.photos.hero.url}
-            srcSet="/images/couple_main-640.webp 640w, /images/couple_main.webp 1160w"
+            src={data.photos.hero.cut ?? data.photos.hero.url}
+            srcSet={
+              data.photos.hero.cut
+                ? '/images/couple_main_cut-640.webp 640w, /images/couple_main_cut.webp 1160w'
+                : '/images/couple_main-640.webp 640w, /images/couple_main.webp 1160w'
+            }
             sizes="(min-width: 900px) 50vw, 100vw"
             width={data.photos.hero.width}
             height={data.photos.hero.height}

@@ -8,6 +8,8 @@
  *   4. `rsvp.contacts`: real numbers. Only then set `phoneLinksLive` to true.
  *   5. `photos`: the couple's own pictures, in public/images. The first also has a 640 px copy.
  *      `groom` and `bride` are upright portraits (4 : 5). `gallery` can hold any number of pictures.
+ *      `cut` is the same picture without its background. Make it with scripts/cut-photos.sh, or leave
+ *      it out: the photograph then shows whole, in a rounded frame.
  *   6. `photos.engagement`: the three pictures there are SAMPLE DRAWINGS. Put the real engagement
  *      photographs in public/images and list them; an empty list hides that part of the gallery.
  *
@@ -35,6 +37,8 @@ export interface TimelineEvent {
 
 export interface Photo {
   url: string;
+  /** The same picture without its background. */
+  cut?: string;
   caption: string;
   width: number;
   height: number;
@@ -81,9 +85,9 @@ export interface WeddingData {
     hero: Photo;
     groom: string;
     bride: string;
-    /** Where the face is in each picture (across, down), so that a narrow phone screen keeps it in view. */
-    groomFocus: string;
-    brideFocus: string;
+    /** The same two without their background. */
+    groomCut?: string;
+    brideCut?: string;
     gallery: Photo[];
     /** Shown as its own group in the gallery. Leave empty to hide it. */
     engagement: Photo[];
@@ -141,15 +145,15 @@ export const weddingContent: Record<Language, WeddingData> = {
       share: "പങ്കുവെക്കുക",
     },
     photos: {
-      hero: { url: "/images/couple_main.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
+      hero: { url: "/images/couple_main.webp", cut: "/images/couple_main_cut.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
       groom: "/images/groom.webp",
       bride: "/images/bride.webp",
-      groomFocus: "24% 14%",
-      brideFocus: "80% 14%",
+      groomCut: "/images/groom_cut.webp",
+      brideCut: "/images/bride_cut.webp",
       gallery: [
-        { url: "/images/couple_main.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
-        { url: "/images/couple_hands2.webp", caption: "കൈകോർത്ത്", width: 1000, height: 750 },
-        { url: "/images/couple_hands.webp", caption: "എന്നും ഒരുമിച്ച്", width: 1000, height: 750 },
+        { url: "/images/couple_main.webp", cut: "/images/couple_main_cut.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
+        { url: "/images/couple_hands2.webp", cut: "/images/couple_hands2_cut.webp", caption: "കൈകോർത്ത്", width: 1000, height: 750 },
+        { url: "/images/couple_hands.webp", cut: "/images/couple_hands_cut.webp", caption: "എന്നും ഒരുമിച്ച്", width: 1000, height: 750 },
       ],
       engagement: [
         { url: "/images/engagement_1.webp", caption: "മോതിരം മാറൽ", width: 1200, height: 896 },
@@ -208,15 +212,15 @@ export const weddingContent: Record<Language, WeddingData> = {
       share: "Share Invitation",
     },
     photos: {
-      hero: { url: "/images/couple_main.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
+      hero: { url: "/images/couple_main.webp", cut: "/images/couple_main_cut.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
       groom: "/images/groom.webp",
       bride: "/images/bride.webp",
-      groomFocus: "24% 14%",
-      brideFocus: "80% 14%",
+      groomCut: "/images/groom_cut.webp",
+      brideCut: "/images/bride_cut.webp",
       gallery: [
-        { url: "/images/couple_main.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
-        { url: "/images/couple_hands2.webp", caption: "Hand in hand", width: 1000, height: 750 },
-        { url: "/images/couple_hands.webp", caption: "Always together", width: 1000, height: 750 },
+        { url: "/images/couple_main.webp", cut: "/images/couple_main_cut.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
+        { url: "/images/couple_hands2.webp", cut: "/images/couple_hands2_cut.webp", caption: "Hand in hand", width: 1000, height: 750 },
+        { url: "/images/couple_hands.webp", cut: "/images/couple_hands_cut.webp", caption: "Always together", width: 1000, height: 750 },
       ],
       engagement: [
         { url: "/images/engagement_1.webp", caption: "Exchange of rings", width: 1200, height: 896 },

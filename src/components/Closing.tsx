@@ -4,7 +4,7 @@ import { phoneLinksLive, type WeddingData } from '../data/weddingContent';
 export function Closing({ data }: { data: WeddingData }) {
   return (
     <section className="closing">
-      <div className="closing-slot" aria-hidden="true" />
+      <div className={data.photos.hero.cut ? 'closing-slot is-cut' : 'closing-slot'} aria-hidden="true" />
       <div className="contacts">
         <h2>{data.rsvp.title}</h2>
         <p>{data.rsvp.note}</p>

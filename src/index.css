@@ -91,7 +91,7 @@ h2 { font-size: clamp(1.9rem, 8vw, 3.6rem); line-height: 1.3; }
 
 /* ---------- groom and bride ---------- */
 .portrait { overflow: hidden; aspect-ratio: 4 / 4.6; background: #3a1c36; }
-.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: var(--focus); }
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; }
 .person { padding: 20px var(--edge) 46px; }
 .person h2 { font-size: clamp(2.8rem, 15vw, 6rem); line-height: 1.25; width: fit-content; }
 .person p { line-height: 1.55; }
@@ -159,6 +159,12 @@ h2 { font-size: clamp(1.9rem, 8vw, 3.6rem); line-height: 1.3; }
 .closing-slot { display: none; }
 .farewell { margin-top: 24px; color: var(--quiet); }
 
+.portrait.is-cut, .is-cut button { background: none; border-radius: 0; }
+.is-cut img { object-fit: contain; object-position: 50% 100%; }
+.welcome-photo.is-cut { top: max(58px, env(safe-area-inset-top)); height: 45svh; border-radius: 0; }
+.welcome-photo.is-cut img { object-fit: contain; object-position: 50% 100%; }
+.welcome-photo.is-cut + .welcome-shade { inset: 32svh 0 0; background: linear-gradient(transparent, rgb(36 9 33 / 0.62) 34%, rgb(36 9 33 / 0.72)); }
+
 @media (max-width: 699px) {
   .button { padding-inline: 16px; gap: 8px; font-size: 0.92rem; }
   .bar nav > :is(button, a) > span:not(.share-result) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -186,4 +192,7 @@ h2 { font-size: clamp(1.9rem, 8vw, 3.6rem); line-height: 1.3; }
   .countdown dd { font-size: 2.1rem; }
   .venue { display: grid; grid-template-columns: 5fr 8fr; }
   .contacts ul { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
+  .welcome-photo.is-cut { top: 0; height: 90svh; margin: 10svh 2vw 0 0; }
 }

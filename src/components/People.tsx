@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react';
+import { useRef } from 'react';
 import { MapPin } from 'lucide-react';
 import { useFitText } from '../lib/useFitText';
 import type { WeddingData } from '../data/weddingContent';
@@ -12,15 +12,15 @@ function PersonName({ name }: { name: string }) {
 /** The groom and the bride, each with a photograph of their own. */
 export function People({ data }: { data: WeddingData }) {
   const people = [
-    { ...data.groom, photo: data.photos.groom, focus: data.photos.groomFocus },
-    { ...data.bride, photo: data.photos.bride, focus: data.photos.brideFocus },
+    { ...data.groom, photo: data.photos.groom, cut: data.photos.groomCut },
+    { ...data.bride, photo: data.photos.bride, cut: data.photos.brideCut },
   ];
   return (
     <section className="people">
       {people.map(person => (
         <article key={person.photo}>
-          <div className="portrait" style={{ '--focus': person.focus } as CSSProperties}>
-            <img src={person.photo} width={800} height={1000} alt={person.name} loading="lazy" />
+          <div className={person.cut ? 'portrait is-cut' : 'portrait'}>
+            <img src={person.cut ?? person.photo} width={800} height={1000} alt={person.name} loading="lazy" />
           </div>
           <div className="person">
             <p className="person-role">{person.sub}</p>

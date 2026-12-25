@@ -19,6 +19,8 @@ interface Scene {
   slot: HTMLElement;
   /** A picture's address, or a plain colour. */
   fill: string;
+  /** The picture has no background of its own: it stands free in the page's. */
+  cut: boolean;
   arrive: Element[];
   leave: Element[];
   /** The picture whose colours fill the screen behind the scene. */
@@ -34,20 +36,26 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
   const one = (selector: string, from: ParentNode = page) => from.querySelector<HTMLElement>(selector);
   const all = (selector: string, from: ParentNode = page) => [...from.querySelectorAll<HTMLElement>(selector)];
   const scenes: Scene[] = [];
-  const add = (el: HTMLElement | null, slot: HTMLElement | null, fill: string, arrive: Element[], more: Partial<Scene> = {}) => {
-    const air = isPicture(fill) ? fill : (scenes[scenes.length - 1]?.air ?? data.photos.hero.url);
-    if (el && slot) scenes.push({ el, slot, fill, arrive, leave: arrive, air, ...more });
+  const add = (el: HTMLElement | null, slot: HTMLElement | null, whole: string, arrive: Element[], more: Partial<Scene> = {}) => {
+    const cut = more.fill !== undefined;
+    const air = isPicture(whole) ? whole : (scenes[scenes.length - 1]?.air ?? data.photos.hero.url);
+    if (el && slot) scenes.push({ el, slot, arrive, leave: arrive, air, ...more, cut, fill: more.fill ?? whole });
   };
 
-  add(one('.opening'), one('.invite-slot'), data.photos.hero.url, all('.invite h1, .invite-words'));
+  const { hero, groom, groomCut, bride, brideCut } = data.photos;
+
+  add(one('.opening'), one('.invite-slot'), hero.url, all('.invite h1, .invite-words'), { fill: hero.cut });
   all('.people article').forEach((person, i) => {
-    add(person, one('.portrait', person), i ? data.photos.bride : data.photos.groom, all('.person-role, .person h2, .person p:not(.person-role)', person));
+    add(person, one('.portrait', person), i ? bride : groom, all('.person-role, .person h2, .person p:not(.person-role)', person), {
+      fill: i ? brideCut : groomCut,
+    });
   });
   const title = all('.album h2');
   const figures = all('.album figure');
   figures.forEach((figure, i) => {
     const caption = all('figcaption', figure);
     add(figure, figure, data.photos.gallery[i].url, i ? caption : [...title, ...caption], {
+      fill: data.photos.gallery[i].cut,
       leave: i === figures.length - 1 ? [...title, ...caption] : caption,
     });
   });
@@ -60,7 +68,7 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
   add(one('.date'), one('.day'), '#ffb94a', all('.day span, .month, .date-time, .date .status, .calendar'));
   add(one('.schedule'), one('.schedule-line'), '#ffb94a', all('.schedule h2, .schedule li'));
   add(one('.venue'), one('.venue-map'), '#3a1c36', all('.venue h2, .venue-name, .venue address, .directions'), { handOver: one('.venue-map') ?? undefined });
-  add(one('.closing'), one('.closing-slot'), data.photos.hero.url, all('.contacts h2, .contacts > p, .contacts li, .farewell'));
+  add(one('.closing'), one('.closing-slot'), hero.url, all('.contacts h2, .contacts > p, .contacts li, .farewell'), { fill: hero.cut });
   return scenes;
 }
 
@@ -214,7 +222,14 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
           let glow = blurred(scenes[0].air);
           sky.append(glow);
 
-          const layer = (fill: string, slot: HTMLElement) => {
+          // A cut-out is always shown whole; a full photograph fills its frame.
+          const place = (el: HTMLElement, slot: HTMLElement, cut: boolean) => {
+            el.style.objectFit = cut ? 'contain' : 'cover';
+            el.style.objectPosition = getComputedStyle(slot).getPropertyValue('--focus') || '50% 20%';
+            view.append(el);
+            return el;
+          };
+          const layer = ({ fill, slot, cut }: Scene) => {
             let el: HTMLElement;
             if (isPicture(fill)) {
               const img = new Image();
@@ -225,16 +240,9 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
               el = document.createElement('div');
               el.style.background = fill;
             }
-            el.style.objectPosition = getComputedStyle(slot).getPropertyValue('--focus') || '50% 20%';
-            view.append(el);
-            return el;
+            return place(el, slot, cut);
           };
-          const soft = (fill: string, slot: HTMLElement) => {
-            const el = blurred(fill);
-            el.style.objectPosition = getComputedStyle(slot).getPropertyValue('--focus') || '50% 20%';
-            view.append(el);
-            return el;
-          };
+          const soft = ({ fill, slot, cut }: Scene) => place(blurred(fill), slot, cut);
 
           const tl = gsap.timeline({
             defaults: { ease: 'none' },
@@ -255,7 +263,7 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
           });
 
           gsap.set(holder, { ...places[0], autoAlpha: 1 });
-          let shown = layer(scenes[0].fill, scenes[0].slot);
+          let shown = layer(scenes[0]);
           const covered: HTMLElement[] = [];
 
           tl.fromTo('.progress', { scaleX: 0 }, { scaleX: 1, duration: total }, 0);
@@ -295,13 +303,19 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
             // What it holds loses focus, and comes back as something else.
             if (!same) {
               const added: HTMLElement[] = [];
-              if (isPicture(before.fill)) added.push(soft(before.fill, before.slot));
-              if (isPicture(scene.fill)) added.push(soft(scene.fill, scene.slot));
-              const clearLayer = layer(scene.fill, scene.slot);
+              if (isPicture(before.fill)) added.push(soft(before));
+              if (isPicture(scene.fill)) added.push(soft(scene));
+              const clearLayer = layer(scene);
               added.push(clearLayer);
               gsap.set(added, { autoAlpha: 0 });
               const last = added.length - 1;
-              added.forEach((el, n) => tl.to(el, { autoAlpha: 1, duration: last > 1 ? 0.27 : 0.34 }, at + 0.08 + n * (last > 1 ? 0.25 : 0.24)));
+              added.forEach((el, n) => {
+                const start = at + 0.08 + n * (last > 1 ? 0.25 : 0.24);
+                const duration = last > 1 ? 0.27 : 0.34;
+                tl.to(el, { autoAlpha: 1, duration }, start);
+                // A cut-out covers nothing, so what was there before has to go by itself.
+                if (before.cut || scene.cut) tl.to(n ? added[n - 1] : shown, { autoAlpha: 0, duration }, start + 0.05);
+              });
               // Nothing underneath needs painting once it is covered.
               covered.push(shown, ...added.slice(0, -1));
               tl.set(covered.splice(0), { visibility: 'hidden' }, at + CHANGE);
