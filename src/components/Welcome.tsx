@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { ArrowRight } from 'lucide-react';
@@ -38,38 +38,56 @@ export function Welcome({ data, lang, onLang, open, onOpened }: Props) {
     onOpened();
   };
 
-  // The album opens: side by side the two halves part, on a phone the page is turned upwards.
+  // One thread runs down the middle and becomes two; they draw the screen apart like a pair of doors.
+  const doors = (gap: number) => {
+    const left = 50 - gap * 50;
+    const right = 50 + gap * 50;
+    return `polygon(0% 0%, ${left}% 0%, ${left}% 100%, ${right}% 100%, ${right}% 0%, 100% 0%, 100% 100%, 0% 100%)`;
+  };
   const press = contextSafe(() => {
     if (opening) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
     setOpening(true);
-    const wide = window.matchMedia('(min-width: 900px), (orientation: landscape) and (min-width: 560px)').matches;
-    const tl = gsap.timeline({ defaults: { duration: 0.95, ease: 'power3.inOut' }, onComplete: finish });
-    if (wide) {
-      tl.to(root.current, { backgroundColor: 'rgba(19,37,31,0)', duration: 0.01 }, 0).to('.welcome-info', { xPercent: -101 }, 0).to('.welcome-photo', { xPercent: 101 }, 0).to('.welcome-top', { autoAlpha: 0, duration: 0.3 }, 0);
-    } else {
-      tl.to(root.current, { yPercent: -101 }, 0).to('.welcome-photo img', { yPercent: 45 }, 0);
-    }
-    tl.from(document.querySelectorAll('.invite > *'), { y: 90, stagger: 0.07, duration: 0.8, ease: 'power3.out', clearProps: 'transform' }, 0.45);
+    clearTimeout(fallback.current);
+    gsap.killTweensOf('.welcome-screen');
+    const width = window.innerWidth;
+    const tl = gsap.timeline({ defaults: { duration: 1.05, ease: 'power3.inOut' }, onComplete: finish });
+    tl.set('.door-thread', { autoAlpha: 1, x: 0, scaleY: 0 }, 0)
+      .to('.door-thread', { scaleY: 1, duration: 0.45, ease: 'power2.in' }, 0)
+      .fromTo('.welcome-screen', { clipPath: doors(0) }, { clipPath: doors(1) }, 0.42)
+      .to('.door-thread.is-groom', { x: -width / 2 - 4 }, 0.42)
+      .to('.door-thread.is-bride', { x: width / 2 + 4 }, 0.42)
+      .to('.welcome-photo img', { scale: 1.12, duration: 1.45, ease: 'power2.in' }, 0)
+      .from(document.querySelectorAll('.invite h1, .invite-words'), { y: 110, stagger: 0.1, duration: 0.9, ease: 'power3.out', clearProps: 'transform' }, 0.72);
     timeline.current = tl;
     // If the browser holds animation back, the invitation still opens.
     fallback.current = setTimeout(() => {
       tl.progress(1).kill();
       finish();
-    }, 2600);
+    }, 2900);
   });
 
+  // Going back, the doors close again.
+  const closeDoors = contextSafe(() => {
+    const parts = gsap.utils.toArray<HTMLElement>('.welcome-screen, .door-thread, .welcome-photo img', root.current);
+    gsap.killTweensOf(parts);
+    gsap.set(parts, { clearProps: 'all' });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.fromTo('.welcome-screen', { clipPath: doors(1) }, { clipPath: doors(0), duration: 0.75, ease: 'power3.inOut', clearProps: 'clipPath' });
+    fallback.current = setTimeout(() => gsap.set(parts, { clearProps: 'all' }), 1500);
+  });
   const wasOpen = useRef(false);
-  useEffect(() => {
-    if (wasOpen.current && !open && root.current) {
-      gsap.set([root.current, ...root.current.querySelectorAll('.welcome-info, .welcome-photo, .welcome-photo img, .welcome-top')], { clearProps: 'all' });
-      root.current.querySelector<HTMLElement>('.enter')?.focus({ preventScroll: true });
+  useLayoutEffect(() => {
+    if (wasOpen.current && !open) {
+      closeDoors();
+      root.current?.querySelector<HTMLElement>('.enter')?.focus({ preventScroll: true });
     }
     wasOpen.current = open;
-  }, [open]);
+  }, [open, closeDoors]);
 
   return (
     <div ref={root} className="welcome" hidden={open} inert={open}>
+      <div className="welcome-screen">
       <div className="welcome-photo">
         <img
           src={data.photos.hero.url}
@@ -102,6 +120,9 @@ export function Welcome({ data, lang, onLang, open, onOpened }: Props) {
           <ArrowRight size={22} aria-hidden="true" />
         </button>
       </div>
+      </div>
+      <span className="door-thread is-groom" aria-hidden="true" />
+      <span className="door-thread is-bride" aria-hidden="true" />
     </div>
   );
 }

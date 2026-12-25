@@ -32,7 +32,10 @@ h2 { font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 1.12; text-wrap: balan
 .button:hover { background: #24443a; }
 
 /* ---------- the first screen ---------- */
-.welcome { position: fixed; inset: 0; z-index: 10; overflow: hidden auto; color: #fff; background: var(--green); display: flex; flex-direction: column; }
+.welcome { position: fixed; inset: 0; z-index: 10; overflow: hidden; color: #fff; }
+.welcome-screen { position: absolute; inset: 0; overflow: hidden auto; background: var(--green); display: flex; flex-direction: column; }
+.door-thread { position: absolute; z-index: 3; top: 0; bottom: 0; left: calc(50% - 1.5px); width: 3px; background: var(--red); visibility: hidden; transform-origin: 50% 0; pointer-events: none; }
+.door-thread.is-groom { background: #fff; }
 .welcome[hidden] { display: none; }
 .welcome-photo { position: absolute; inset: 0 0 auto; height: 74%; overflow: hidden; }
 .welcome-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
@@ -55,7 +58,7 @@ h2 { font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 1.12; text-wrap: balan
 .welcome :focus-visible { outline-color: #fff; }
 
 @media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
-  .welcome { display: grid; grid-template-columns: 46fr 54fr; overflow: hidden; }
+  .welcome-screen { display: grid; grid-template-columns: 46fr 54fr; overflow: hidden; }
   .welcome-photo { position: relative; order: 2; height: 100svh; }
   .welcome-photo img { object-position: 50% 12%; }
   .welcome-photo::after { display: none; }
@@ -69,7 +72,11 @@ h2 { font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 1.12; text-wrap: balan
 }
 
 /* ---------- inside: top row and the invitation ---------- */
-.invitation { overflow: clip; }
+.invitation { position: relative; isolation: isolate; overflow: clip; }
+/* The threads run under the words and pass behind the photographs. */
+.thread { position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none; stroke-width: 3; }
+.thread circle:not([r='5.5']) { fill: var(--red); stroke: var(--page); stroke-width: 4; transform: scale(0); transform-box: fill-box; transform-origin: center; transition: transform 450ms cubic-bezier(0.3, 1.6, 0.6, 1); }
+.thread circle.is-reached { transform: scale(1); }
 .bar { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: max(12px, env(safe-area-inset-top)) var(--edge) 0; }
 .bar nav { position: relative; display: flex; gap: 4px; margin-left: -8px; }
 .bar nav > button, .bar nav > a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 3px 8px 0; border: 0; background: none; font-size: 0.94rem; font-weight: 600; text-decoration: none; }
@@ -131,11 +138,12 @@ h2 { font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 1.12; text-wrap: balan
 .date .countdown dd { font-size: 2.5rem; }
 
 /* ---------- the day ---------- */
-.schedule { padding: 70px var(--edge) 64px; }
-.schedule ol { margin-top: 20px; }
+.schedule { padding: 70px var(--edge) 84px; }
+.schedule ol { margin-top: 56px; }
 .schedule li { position: relative; display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); align-items: baseline; padding: 18px 0 16px; }
 .rule { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--green); transform-origin: 0 50%; }
-.schedule-time { font-size: 2.1rem; line-height: 1.1; color: var(--red); }
+.schedule-time { font-size: 2.1rem; line-height: 1.1; color: var(--red); transition: color 400ms; }
+.is-waiting .schedule-time { color: var(--green); }
 .schedule h3 { font-size: 1.62rem; line-height: 1.25; }
 
 /* ---------- the place ---------- */
@@ -146,7 +154,7 @@ h2 { font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 1.12; text-wrap: balan
 .venue-map { display: block; width: 100%; height: 420px; border: 0; background: #dbe3dc; }
 
 /* ---------- numbers ---------- */
-.closing { padding: 60px var(--edge) max(60px, env(safe-area-inset-bottom)); color: #fff; background: var(--green); }
+.closing { overflow: clip; padding: 60px var(--edge) max(60px, env(safe-area-inset-bottom)); color: #fff; background: var(--green); }
 .contacts > p { margin-top: 6px; }
 .contacts ul { display: grid; gap: 22px; margin-top: 26px; }
 .contacts li { display: grid; justify-items: start; }

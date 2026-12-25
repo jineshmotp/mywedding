@@ -1,12 +1,9 @@
 import { useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import { MapPin } from 'lucide-react';
+import { useMotion } from '../lib/useMotion';
 import { useFitText } from '../lib/useFitText';
 import type { WeddingData } from '../data/weddingContent';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 function PersonName({ name }: { name: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -17,17 +14,15 @@ function PersonName({ name }: { name: string }) {
 /** The groom and the bride, each with a photograph of their own. */
 export function People({ data }: { data: WeddingData }) {
   const root = useRef<HTMLElement>(null);
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.utils.toArray<HTMLElement>('.portrait img', root.current).forEach(img => {
-          gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
-        });
-      });
-    },
-    { scope: root },
-  );
+  useMotion(root, () => {
+    // They come in from either side and meet, while each photograph drifts inside its frame.
+    gsap.utils.toArray<HTMLElement>('article', root.current).forEach((person, i) => {
+      gsap.from(person, { xPercent: i % 2 ? 22 : -22, ease: 'none', scrollTrigger: { trigger: person, start: 'top bottom', end: 'top 35%', scrub: 0.6 } });
+    });
+    gsap.utils.toArray<HTMLElement>('.portrait img', root.current).forEach(img => {
+      gsap.fromTo(img, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+  });
   const people = [
     { ...data.groom, photo: data.photos.groom },
     { ...data.bride, photo: data.photos.bride },

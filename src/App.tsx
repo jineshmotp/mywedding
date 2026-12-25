@@ -8,6 +8,7 @@ import { WeddingDate } from './components/WeddingDate';
 import { Schedule } from './components/Schedule';
 import { Gallery } from './components/Gallery';
 import { Venue } from './components/Venue';
+import { Thread } from './components/Thread';
 import { Closing } from './components/Closing';
 
 export default function App() {
@@ -39,6 +40,7 @@ export default function App() {
   return (
     <>
       <main ref={mainRef} className="invitation" inert={!open}>
+        <Thread main={mainRef} open={open} lang={lang} />
         <TopBar data={data} lang={lang} onLang={setLang} onClose={handleClose} />
         <Invite data={data} lang={lang} />
         <People data={data} />

@@ -1,25 +1,17 @@
 import { useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
+import { useMotion } from '../lib/useMotion';
 import { ui, type Language, type WeddingData } from '../data/weddingContent';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function Schedule({ data, lang }: { data: WeddingData; lang: Language }) {
   const root = useRef<HTMLElement>(null);
   // Each rule is drawn across as its line is reached.
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.utils.toArray<HTMLElement>('.rule', root.current).forEach(rule => {
-          gsap.from(rule, { scaleX: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: rule, start: 'top 88%' } });
-        });
-      });
-    },
-    { scope: root },
-  );
+  useMotion(root, () => {
+    gsap.utils.toArray<HTMLElement>('li', root.current).forEach(item => {
+      const timeline = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: item, start: 'top 98%', end: 'top 66%', scrub: 0.5 } });
+      timeline.from(item.querySelector('.rule'), { scaleX: 0 }, 0).from(item.querySelector('div'), { x: 26 }, 0);
+    });
+  });
   return (
     <section ref={root} className="schedule">
       <h2>{ui[lang].schedule}</h2>
