@@ -351,7 +351,11 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
           'smooth',
         );
       };
+      // Coming back to the browser gives focus to the same element again; that must not turn the page.
+      let focused: EventTarget | null = document.activeElement;
       const onFocus = (event: FocusEvent) => {
+        if (event.target === focused) return;
+        focused = event.target;
         const index = sceneOf(event.target);
         if (context && index >= 0 && index !== current) go(index, 'instant');
       };
