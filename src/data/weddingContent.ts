@@ -4,12 +4,14 @@
  * To put in the real details, change only this file:
  *   1. `event`: date and times. Weekday, month, countdown and calendar link follow by themselves.
  *   2. `groom` and `bride`: name, parents, residence, in both `ml` and `en`.
- *   3. `date.malayalamEra`: the Kollam era date, checked against a panchangam. Left out until then.
- *   4. `venue` and `timeline`, in both languages.
- *   5. `rsvp.contacts`: real numbers. Only then set `phoneLinksLive` to true.
- *   6. `photos`: the couple's own pictures, in public/images. The first also has a 640 px copy.
- *   7. `photos.engagement`: the three pictures there are SAMPLE DRAWINGS. Put the real engagement
+ *   3. `venue` and `timeline`, in both languages.
+ *   4. `rsvp.contacts`: real numbers. Only then set `phoneLinksLive` to true.
+ *   5. `photos`: the couple's own pictures, in public/images. The first also has a 640 px copy.
+ *      `groom` and `bride` are upright portraits (4 : 5). `gallery` can hold any number of pictures.
+ *   6. `photos.engagement`: the three pictures there are SAMPLE DRAWINGS. Put the real engagement
  *      photographs in public/images and list them; an empty list hides that part of the gallery.
+ *
+ * The user asked for no religious symbols: keep them out of the words and the pictures.
  */
 
 /** Sample numbers may belong to strangers, so no call or WhatsApp links until this is true. */
@@ -17,8 +19,8 @@ export const phoneLinksLive: boolean = false;
 
 /** The only place the date and time are set. Countdown, calendar link and all date text use it. */
 export const event = {
-  muhurthamStart: '2027-04-25T09:30:00+05:30',
-  muhurthamEnd: '2027-04-25T10:15:00+05:30',
+  start: '2027-04-25T09:30:00+05:30',
+  end: '2027-04-25T10:15:00+05:30',
   /** End of the calendar entry. */
   calendarEnd: '2027-04-25T14:00:00+05:30',
 };
@@ -29,7 +31,13 @@ export interface TimelineEvent {
   time: string;
   title: string;
   desc: string;
-  iconName: 'music' | 'ring' | 'flower' | 'utensils';
+}
+
+export interface Photo {
+  url: string;
+  caption: string;
+  width: number;
+  height: number;
 }
 
 export interface WeddingData {
@@ -45,17 +53,11 @@ export interface WeddingData {
     parents: string;
     residence: string;
   };
-  /** Day, month and weekday come from `event` below. Only the Kollam era date is typed by hand. */
-  date: { malayalamEra?: string };
-  /** The time itself comes from `event` below. */
-  muhurtham: { label: string };
   venue: {
     name: string;
-    subVenue: string;
     address: string;
     city: string;
     state: string;
-    landmark: string;
     googleMapsUrl: string;
     mapsEmbedQuery: string;
   };
@@ -75,20 +77,13 @@ export interface WeddingData {
     share: string;
   };
   photos: {
-    hero: {
-      url: string;
-      caption: string;
-    };
-    ceremony: {
-      url: string;
-      caption: string;
-    };
-    celebration: {
-      url: string;
-      caption: string;
-    };
+    /** The large photograph on the first screen. */
+    hero: Photo;
+    groom: string;
+    bride: string;
+    gallery: Photo[];
     /** Shown as its own group in the gallery. Leave empty to hide it. */
-    engagement: { url: string; caption: string; width: number; height: number }[];
+    engagement: Photo[];
   };
   rsvp: {
     title: string;
@@ -114,51 +109,25 @@ export const weddingContent: Record<Language, WeddingData> = {
       parents: "ശ്രീ മുരളീധരൻ പിള്ള & ശ്രീമതി രാധിക",
       residence: "തൃപ്പൂണിത്തുറ, കൊച്ചി",
     },
-    date: {},
-    muhurtham: {
-      label: "സുമംഗലീ മുഹൂർത്തം",
-    },
     venue: {
-      name: "ശ്രീ പൂർണ്ണത്രയീശ ക്ഷേത്ര ഓഡിറ്റോറിയം",
-      subVenue: "കല്യാണ മണ്ഡപം",
+      name: "കല്യാണ മണ്ഡപം",
       address: "സ്റ്റാച്യു ജംഗ്ഷൻ, തൃപ്പൂണിത്തുറ",
       city: "കൊച്ചി",
       state: "കേരളം - 682301",
-      landmark: "ശ്രീ പൂർണ്ണത്രയീശ ക്ഷേത്രത്തിന് സമീപം",
-      googleMapsUrl: "https://maps.google.com/?q=Sree+Poornathrayeesa+Temple+Tripunithura+Kochi",
-      mapsEmbedQuery: "Sree+Poornathrayeesa+Temple+Tripunithura+Kochi",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Statue+Junction+Tripunithura",
+      mapsEmbedQuery: "Statue+Junction+Tripunithura",
     },
     invitationText: {
       heading: "സ്നേഹപൂർവ്വം വിവാഹത്തിലേക്ക് ക്ഷണിക്കുന്നു",
-      lead: "ഈശ്വരാനുഗ്രഹത്തോടും കുടുംബാംഗങ്ങളുടെ അനുഗ്രഹാശിസ്സുകളോടും കൂടി ഞങ്ങളുടെ വിവാഹം ശുഭമുഹൂർത്തത്തിൽ നടത്താൻ നിശ്ചയിച്ചിരിക്കുന്നു.",
-      body: "പുതിയൊരു ജീവിതത്തിലേക്ക് കാൽവെക്കുന്ന ഈ ശുഭവേളയിൽ അങ്ങയുടെയും കുടുംബാംഗങ്ങളുടെയും സാന്നിധ്യവും മംഗളാശംസകളും സാദരം അഭ്യർത്ഥിക്കുന്നു.",
+      lead: "കുടുംബാംഗങ്ങളുടെ ആശീർവാദത്തോടെ ഞങ്ങൾ ഒരുമിച്ചൊരു ജീവിതം തുടങ്ങുന്നു.",
+      body: "ആ സന്തോഷത്തിൽ പങ്കുചേരാൻ താങ്കളെയും കുടുംബത്തെയും സ്നേഹത്തോടെ ക്ഷണിക്കുന്നു.",
       closing: "സ്നേഹാദരങ്ങളോടെ, കുടുംബാംഗങ്ങൾ",
     },
     timeline: [
-      {
-        time: "09:00 AM",
-        title: "നാദസ്വരം & ആഗമനം",
-        desc: "മംഗള നാദസ്വരത്തോടൊപ്പം അതിഥികളെ സ്വീകരിക്കുന്നു",
-        iconName: "music",
-      },
-      {
-        time: "09:45 AM",
-        title: "സുമംഗലീ മുഹൂർത്തം & താലികെട്ട്",
-        desc: "പവിത്രമായ താലികെട്ടും ശുഭ മംഗല്യ ചടങ്ങുകളും",
-        iconName: "ring",
-      },
-      {
-        time: "10:30 AM",
-        title: "മാലയിടൽ & പുഷ്പവൃഷ്ടി",
-        desc: "തുളസിമാല ചാർത്തലും ആശീർവാദവും",
-        iconName: "flower",
-      },
-      {
-        time: "11:30 AM മുതൽ",
-        title: "പരമ്പരാഗത കേരളീയ സദ്യ",
-        desc: "വിഭവസമൃദ്ധമായ പരമ്പരാഗത തൂശനില സദ്യ",
-        iconName: "utensils",
-      },
+      { time: "9:00", title: "അതിഥികളെ സ്വീകരിക്കൽ", desc: "നാദസ്വരത്തോടെ സ്വാഗതം" },
+      { time: "9:45", title: "വിവാഹം", desc: "രണ്ടു കുടുംബങ്ങളുടെയും സാന്നിധ്യത്തിൽ" },
+      { time: "10:30", title: "മാലയിടൽ", desc: "വധൂവരന്മാർ പരസ്പരം മാല അണിയിക്കുന്നു" },
+      { time: "11:30", title: "കേരളീയ സദ്യ", desc: "തൂശനിലയിൽ വിഭവസമൃദ്ധമായ സദ്യ" },
     ],
     buttons: {
       viewInvite: "ക്ഷണക്കത്ത് കാണുക",
@@ -169,27 +138,23 @@ export const weddingContent: Record<Language, WeddingData> = {
       share: "പങ്കുവെക്കുക",
     },
     photos: {
-      hero: {
-        url: "/images/couple_1.webp",
-        caption: "പുതിയൊരു യാത്രയുടെ ശുഭാരംഭം",
-      },
-      ceremony: {
-        url: "/images/couple_2.webp",
-        caption: "വിശുദ്ധ ബന്ധത്തിന്റെ മംഗല്യ നിമിഷം",
-      },
-      celebration: {
-        url: "/images/couple_3.webp",
-        caption: "സ്നേഹവും പ്രാർത്ഥനയും നിറഞ്ഞ ദിനം",
-      },
+      hero: { url: "/images/couple_main.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
+      groom: "/images/groom.webp",
+      bride: "/images/bride.webp",
+      gallery: [
+        { url: "/images/couple_main.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
+        { url: "/images/couple_hands2.webp", caption: "കൈകോർത്ത്", width: 1000, height: 750 },
+        { url: "/images/couple_hands.webp", caption: "എന്നും ഒരുമിച്ച്", width: 1000, height: 750 },
+      ],
       engagement: [
         { url: "/images/engagement_1.webp", caption: "മോതിരം മാറൽ", width: 1200, height: 896 },
         { url: "/images/engagement_2.webp", caption: "വിവാഹനിശ്ചയ വേദി", width: 896, height: 1200 },
-        { url: "/images/engagement_3.webp", caption: "താംബൂലം", width: 896, height: 1200 },
+        { url: "/images/engagement_3.webp", caption: "മധുരം പങ്കിടൽ", width: 896, height: 1200 },
       ],
     },
     rsvp: {
       title: "ബന്ധപ്പെടേണ്ട നമ്പറുകൾ",
-      note: "താങ്കളുടെ സാന്നിധ്യം ഞങ്ങൾക്ക് ഏറ്റവും വലിയ അനുഗ്രഹമാണ്",
+      note: "താങ്കളുടെ സാന്നിധ്യം ഞങ്ങൾക്ക് ഏറെ സന്തോഷമാണ്",
       contacts: [
         { name: "രാമചന്ദ്രൻ നായർ", phone: "+91 98470 12345" },
         { name: "മുരളീധരൻ പിള്ള", phone: "+91 94471 67890" },
@@ -209,51 +174,25 @@ export const weddingContent: Record<Language, WeddingData> = {
       parents: "D/o Sri. Muralidharan Pillai & Smt. Radhika",
       residence: "Tripunithura, Kochi",
     },
-    date: {},
-    muhurtham: {
-      label: "Auspicious Muhurtham",
-    },
     venue: {
-      name: "Sree Poornathrayeesa Temple Auditorium",
-      subVenue: "Kalyana Mandapam",
+      name: "Kalyana Mandapam",
       address: "Statue Junction, Tripunithura",
       city: "Kochi",
       state: "Kerala - 682301",
-      landmark: "Near East Nada, Sree Poornathrayeesa Temple",
-      googleMapsUrl: "https://maps.google.com/?q=Sree+Poornathrayeesa+Temple+Tripunithura+Kochi",
-      mapsEmbedQuery: "Sree+Poornathrayeesa+Temple+Tripunithura+Kochi",
+      googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Statue+Junction+Tripunithura",
+      mapsEmbedQuery: "Statue+Junction+Tripunithura",
     },
     invitationText: {
-      heading: "Cordially Invite Your Gracious Presence",
-      lead: "With the divine blessings of God Almighty and our elders, we joyfully celebrate the sacred wedding of our children.",
-      body: "We request the honor of your gracious presence, prayers, and blessings with family and friends on this auspicious occasion as they begin their sacred journey together.",
-      closing: "With Warm Regards & Best Compliments, Families & Well-wishers",
+      heading: "With love, we invite you to our wedding",
+      lead: "With the good wishes of our families, we are beginning a life together.",
+      body: "We would be delighted if you and your family could share this joy with us.",
+      closing: "With warm regards, our families",
     },
     timeline: [
-      {
-        time: "09:00 AM",
-        title: "Welcome & Nadaswaram",
-        desc: "Auspicious musical welcome with traditional Nadaswaram",
-        iconName: "music",
-      },
-      {
-        time: "09:45 AM",
-        title: "Auspicious Muhurtham & Thalikettu",
-        desc: "The sacred tying of the sacred Thali thread",
-        iconName: "ring",
-      },
-      {
-        time: "10:30 AM",
-        title: "Varmala & Flower Shower",
-        desc: "Exchange of sacred jasmine garlands & blessings",
-        iconName: "flower",
-      },
-      {
-        time: "11:30 AM onwards",
-        title: "Traditional Kerala Sadhya",
-        desc: "Authentic royal Kerala wedding feast served on plantain leaf",
-        iconName: "utensils",
-      },
+      { time: "9:00", title: "Welcoming our guests", desc: "To the music of the nadaswaram" },
+      { time: "9:45", title: "The wedding", desc: "With both families present" },
+      { time: "10:30", title: "Exchange of garlands", desc: "The couple garland each other" },
+      { time: "11:30", title: "Kerala sadhya", desc: "A full feast served on a banana leaf" },
     ],
     buttons: {
       viewInvite: "View Invitation",
@@ -264,27 +203,23 @@ export const weddingContent: Record<Language, WeddingData> = {
       share: "Share Invitation",
     },
     photos: {
-      hero: {
-        url: "/images/couple_1.webp",
-        caption: "Beginning of an eternal journey of love",
-      },
-      ceremony: {
-        url: "/images/couple_2.webp",
-        caption: "Bound in sacred vows and timeless traditions",
-      },
-      celebration: {
-        url: "/images/couple_3.webp",
-        caption: "Surrounded by smiles, blessings, and grace",
-      },
+      hero: { url: "/images/couple_main.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
+      groom: "/images/groom.webp",
+      bride: "/images/bride.webp",
+      gallery: [
+        { url: "/images/couple_main.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
+        { url: "/images/couple_hands2.webp", caption: "Hand in hand", width: 1000, height: 750 },
+        { url: "/images/couple_hands.webp", caption: "Always together", width: 1000, height: 750 },
+      ],
       engagement: [
         { url: "/images/engagement_1.webp", caption: "Exchange of rings", width: 1200, height: 896 },
         { url: "/images/engagement_2.webp", caption: "The engagement stage", width: 896, height: 1200 },
-        { url: "/images/engagement_3.webp", caption: "Thamboolam", width: 896, height: 1200 },
+        { url: "/images/engagement_3.webp", caption: "Sharing sweets", width: 896, height: 1200 },
       ],
     },
     rsvp: {
-      title: "Contact & RSVP",
-      note: "Your esteemed presence and prayers are our most treasured gifts",
+      title: "Get in touch",
+      note: "Your presence will mean a great deal to us",
       contacts: [
         { name: "Ramachandran Nair", phone: "+91 98470 12345" },
         { name: "Muralidharan Pillai", phone: "+91 94471 67890" },
@@ -298,21 +233,20 @@ export const ui = {
   ml: {
     pageTitle: 'വിവാഹ ക്ഷണക്കത്ത്',
     language: 'ഭാഷ',
-    skip: 'നേരെ അകത്തേക്ക്',
     enlargeAll: 'ചിത്രങ്ങൾ വലുതായി കാണുക',
     engagement: 'വിവാഹനിശ്ചയം',
-    until: 'മുഹൂർത്തത്തിന് ഇനി',
-    today: 'ഇന്നാണ് ആ ശുഭദിനം',
-    since: 'ആ ശുഭദിനം കഴിഞ്ഞിട്ട്',
+    until: 'വിവാഹത്തിന് ഇനി',
+    today: 'ഇന്നാണ് ആ ദിവസം',
+    since: 'ആ ദിവസം കഴിഞ്ഞിട്ട്',
     days: 'ദിവസം',
     hours: 'മണിക്കൂർ',
     minutes: 'മിനിറ്റ്',
     seconds: 'സെക്കൻഡ്',
-    gallery: 'മംഗല്യ ചിത്രങ്ങൾ',
-    schedule: 'വിവാഹ ചടങ്ങുകൾ',
-    venue: 'വേദി',
-    seeVenue: 'വേദിയും മാപ്പും',
-    map: 'വേദിയുടെ മാപ്പ്',
+    gallery: 'ഞങ്ങളുടെ ചിത്രങ്ങൾ',
+    schedule: 'ആ ദിവസം',
+    venue: 'എത്തേണ്ട സ്ഥലം',
+    seeVenue: 'സ്ഥലം',
+    map: 'സ്ഥലത്തിന്റെ മാപ്പ്',
     enlarge: 'വലുതായി കാണുക',
     close: 'അടയ്ക്കുക',
     next: 'അടുത്ത ചിത്രം',
@@ -323,20 +257,19 @@ export const ui = {
   en: {
     pageTitle: 'Wedding invitation',
     language: 'Language',
-    skip: 'Skip to the invitation',
     enlargeAll: 'See the photos large',
     engagement: 'Engagement',
-    until: 'Until the muhurtham',
+    until: 'Until the wedding',
     today: 'Today is the day',
     since: 'Since the wedding day',
     days: 'days',
     hours: 'hours',
     minutes: 'minutes',
     seconds: 'seconds',
-    gallery: 'Couple moments',
-    schedule: 'Ceremony schedule',
-    venue: 'Venue',
-    seeVenue: 'Venue and map',
+    gallery: 'Our photographs',
+    schedule: 'The day',
+    venue: 'How to find us',
+    seeVenue: 'Venue',
     map: 'Map of the venue',
     enlarge: 'Enlarge',
     close: 'Close',

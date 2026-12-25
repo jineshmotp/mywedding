@@ -6,26 +6,15 @@ import { ui, type Language, type WeddingData } from '../data/weddingContent';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const PLATES = { music: 'nadaswaram', ring: 'thali', flower: 'garland', utensils: 'sadhya' };
-
-/** The ceremonies laid out on one long banana leaf, a brass plate for each, served as the visitor reaches them. */
 export function Schedule({ data, lang }: { data: WeddingData; lang: Language }) {
   const root = useRef<HTMLElement>(null);
+  // Each rule is drawn across as its line is reached.
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.utils.toArray<HTMLElement>('li', root.current).forEach((item, i) => {
-          const wide = window.matchMedia('(min-width: 960px)').matches;
-          gsap.from(item.querySelector('.plate'), {
-            scale: 0.55,
-            rotation: -60,
-            autoAlpha: 0,
-            duration: 0.9,
-            delay: wide ? i * 0.16 : 0,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: item, start: 'top 78%' },
-          });
+        gsap.utils.toArray<HTMLElement>('.rule', root.current).forEach(rule => {
+          gsap.from(rule, { scaleX: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: rule, start: 'top 88%' } });
         });
       });
     },
@@ -37,10 +26,12 @@ export function Schedule({ data, lang }: { data: WeddingData; lang: Language }) 
       <ol>
         {data.timeline.map(item => (
           <li key={item.time}>
-            <img className="plate" src={`/scene/plate-${PLATES[item.iconName]}.webp`} width={400} height={400} alt="" />
+            <span className="rule" aria-hidden="true" />
             <p className="schedule-time">{item.time}</p>
-            <h3>{item.title}</h3>
-            <p>{item.desc}</p>
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+            </div>
           </li>
         ))}
       </ol>

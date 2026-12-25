@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ui, weddingContent, type Language } from './data/weddingContent';
-import { Letter } from './components/Letter';
-import { Petals } from './components/Petals';
-import { Hero } from './components/Hero';
-import { Families } from './components/Families';
-import { DateAndMuhurtham } from './components/DateAndMuhurtham';
+import { Welcome } from './components/Welcome';
+import { TopBar } from './components/TopBar';
+import { Invite } from './components/Invite';
+import { People } from './components/People';
+import { WeddingDate } from './components/WeddingDate';
 import { Schedule } from './components/Schedule';
 import { Gallery } from './components/Gallery';
 import { Venue } from './components/Venue';
@@ -39,16 +39,16 @@ export default function App() {
   return (
     <>
       <main ref={mainRef} className="invitation" inert={!open}>
-        <Petals />
-        <Hero data={data} lang={lang} onLang={setLang} onClose={handleClose} />
-        <Families data={data} />
-        <DateAndMuhurtham data={data} lang={lang} />
-        <Schedule data={data} lang={lang} />
+        <TopBar data={data} lang={lang} onLang={setLang} onClose={handleClose} />
+        <Invite data={data} lang={lang} />
+        <People data={data} />
         <Gallery data={data} lang={lang} />
+        <WeddingDate data={data} lang={lang} />
+        <Schedule data={data} lang={lang} />
         <Venue data={data} lang={lang} />
-        <Closing data={data} lang={lang} />
+        <Closing data={data} />
       </main>
-      <Letter data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
+      <Welcome data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
     </>
   );
 }

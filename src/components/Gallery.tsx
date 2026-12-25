@@ -9,12 +9,7 @@ gsap.registerPlugin(useGSAP);
 
 export function Gallery({ data, lang }: { data: WeddingData; lang: Language }) {
   const words = ui[lang];
-  // The wide photograph leads, the two upright ones share a row.
-  const wedding = [
-    { ...data.photos.celebration, width: 1200, height: 896 },
-    { ...data.photos.ceremony, width: 896, height: 1200 },
-    { ...data.photos.hero, width: 896, height: 1200 },
-  ];
+  const wedding = data.photos.gallery;
   const engagement = data.photos.engagement;
   const photos = [...wedding, ...engagement];
   const [shown, setShown] = useState(0);
@@ -53,7 +48,7 @@ export function Gallery({ data, lang }: { data: WeddingData; lang: Language }) {
       <h2>{words.gallery}</h2>
       <div className="gallery-row">
         {wedding.map((item, i) => (
-          <figure key={item.url} style={{ flexGrow: item.width / item.height }}>
+          <figure key={item.url}>
             <button type="button" onClick={() => open(i)} aria-label={`${words.enlarge}: ${item.caption}`}>
               <img src={item.url} width={item.width} height={item.height} alt="" loading="lazy" />
             </button>
@@ -63,29 +58,31 @@ export function Gallery({ data, lang }: { data: WeddingData; lang: Language }) {
       </div>
 
       {engagement.length > 0 && (
-        <div className="engagement wash">
-          <h2>{words.engagement}</h2>
+        <div className="engagement">
+          <div className="engagement-words">
+            <h2>{words.engagement}</h2>
+            <p className="prints-caption" aria-live="polite">
+              {engagement[top]?.caption}
+            </p>
+            <button type="button" className="button see-large" onClick={() => open(wedding.length + top)}>
+              <Expand size={18} aria-hidden="true" />
+              {words.enlargeAll}
+            </button>
+          </div>
           {/* A pile of prints to flick through. The button opens the same pictures large, for every kind of user. */}
           <div className="prints">
             <Stack
               key={lang}
               layout="pile"
-              radius={3}
-              frame={12}
-              frameColor="#fffdf7"
+              radius={0}
+              frame={10}
+              frameColor="#ffffff"
               onChange={setTop}
               cards={engagement.map(item => (
                 <img key={item.url} src={item.url} alt="" draggable={false} />
               ))}
             />
           </div>
-          <p className="prints-caption" aria-live="polite">
-            {engagement[top]?.caption}
-          </p>
-          <button type="button" className="see-large" onClick={() => open(wedding.length + top)}>
-            <Expand size={18} aria-hidden="true" />
-            {words.enlargeAll}
-          </button>
         </div>
       )}
 

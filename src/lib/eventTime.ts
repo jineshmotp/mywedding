@@ -12,8 +12,8 @@ const WEEKDAYS: Record<Language, string[]> = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 };
 
-const start = Date.parse(event.muhurthamStart);
-const end = Date.parse(event.muhurthamEnd);
+const start = Date.parse(event.start);
+const end = Date.parse(event.end);
 const calendarEnd = Date.parse(event.calendarEnd);
 
 /** Wall-clock parts in Kerala, whatever the guest's own time zone is. */
@@ -23,24 +23,22 @@ const inKerala = (time: number) => {
 };
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export const clock = (time: number) => {
+const clock = (time: number) => {
   const { hour, minute } = inKerala(time);
-  return `${pad(hour % 12 || 12)}:${pad(minute)}`;
+  return `${hour % 12 || 12}:${pad(minute)}`;
 };
-
-export const muhurthamClock = { start: clock(start), end: clock(end) };
 
 export function dateText(lang: Language) {
   const d = inKerala(start);
   return { day: String(d.day), monthYear: `${MONTHS[lang][d.month]} ${d.year}`, weekday: WEEKDAYS[lang][d.weekday] };
 }
 
-export function muhurthamText(lang: Language) {
+export function timeText(lang: Language) {
   const am = (t: number) => (inKerala(t).hour < 12 ? 'AM' : 'PM');
-  if (lang === 'en') return `Between ${clock(start)} ${am(start)} & ${clock(end)} ${am(end)}`;
+  if (lang === 'en') return `${clock(start)} ${am(start)} to ${clock(end)} ${am(end)}`;
   const h = inKerala(start).hour;
   const part = h < 12 ? 'രാവിലെ' : h < 16 ? 'ഉച്ചയ്ക്ക്' : 'വൈകുന്നേരം';
-  return `${part} ${clock(start)} നും ${clock(end)} നും ഇടയ്ക്ക്`;
+  return `${part} ${clock(start)} മുതൽ ${clock(end)} വരെ`;
 }
 
 export type EventStatus =
@@ -70,12 +68,12 @@ export function calendarUrl(lang: Language) {
   const data = weddingContent[lang];
   const stamp = (t: number) => new Date(t).toISOString().replace(/[-:]|\.\d{3}/g, '');
   const place = `${data.venue.name}, ${data.venue.address}, ${data.venue.city}`;
-  const words = lang === 'ml' ? ['വിവാഹം', 'മുഹൂർത്തം', 'വേദി'] : ['Wedding', 'Muhurtham', 'Venue'];
+  const words = lang === 'ml' ? ['വിവാഹം', 'സമയം', 'സ്ഥലം'] : ['Wedding', 'Time', 'Venue'];
   const query = new URLSearchParams({
     action: 'TEMPLATE',
     text: `${words[0]}: ${data.groom.name} & ${data.bride.name}`,
     dates: `${stamp(start)}/${stamp(calendarEnd)}`,
-    details: `${data.invitationText.heading}\n${words[1]}: ${muhurthamText(lang)}\n${words[2]}: ${place}`,
+    details: `${data.invitationText.heading}\n${words[1]}: ${timeText(lang)}\n${words[2]}: ${place}`,
     location: place,
   });
   return `https://calendar.google.com/calendar/render?${query}`;

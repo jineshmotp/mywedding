@@ -8,20 +8,17 @@ export function Venue({ data, lang }: { data: WeddingData; lang: Language }) {
       <div className="venue-words">
         <h2>{ui[lang].venue}</h2>
         <p className="venue-name">{venue.name}</p>
-        <p className="venue-hall">{venue.subVenue}</p>
         <address>
           {venue.address}
           <br />
           {venue.city}, {venue.state}
         </address>
-        <p>{venue.landmark}</p>
-        <a className="directions" href={venue.googleMapsUrl} target="_blank" rel="noopener noreferrer">
+        <a className="button directions" href={venue.googleMapsUrl} target="_blank" rel="noopener noreferrer">
           <Navigation size={20} aria-hidden="true" />
           {data.buttons.getDirections}
         </a>
       </div>
-      <div className="window">
-        <iframe
+      <iframe
         className="venue-map"
         key={lang}
         title={ui[lang].map}
@@ -29,7 +26,6 @@ export function Venue({ data, lang }: { data: WeddingData; lang: Language }) {
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
       />
-      </div>
     </section>
   );
 }
