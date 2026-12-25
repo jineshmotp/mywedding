@@ -30,7 +30,7 @@ interface Scene {
   print?: boolean;
 }
 
-const isPicture = (fill: string) => fill.startsWith('/') || fill.startsWith('http');
+const isPicture = (fill: string) => fill.startsWith('./') || fill.startsWith('http');
 
 function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
   const one = (selector: string, from: ParentNode = page) => from.querySelector<HTMLElement>(selector);
