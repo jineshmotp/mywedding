@@ -1,17 +1,10 @@
-import { useRef } from 'react';
-import gsap from 'gsap';
 import { MessageCircle, Phone } from 'lucide-react';
-import { useMotion } from '../lib/useMotion';
 import { phoneLinksLive, type WeddingData } from '../data/weddingContent';
 
 export function Closing({ data }: { data: WeddingData }) {
-  const root = useRef<HTMLElement>(null);
-  // The last words are uncovered from under the map.
-  useMotion(root, () => {
-    gsap.from('.contacts', { y: -130, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'clamp(top 30%)', scrub: true } });
-  });
   return (
-    <section ref={root} className="closing">
+    <section className="closing">
+      <div className="closing-slot" aria-hidden="true" />
       <div className="contacts">
         <h2>{data.rsvp.title}</h2>
         <p>{data.rsvp.note}</p>

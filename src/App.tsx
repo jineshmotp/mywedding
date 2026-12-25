@@ -8,12 +8,16 @@ import { WeddingDate } from './components/WeddingDate';
 import { Schedule } from './components/Schedule';
 import { Gallery } from './components/Gallery';
 import { Venue } from './components/Venue';
-import { Thread } from './components/Thread';
+import { Stage } from './components/Stage';
 import { Closing } from './components/Closing';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('ml');
   const [open, setOpen] = useState(false);
+  // On the stage every part is always on screen, so the map is fetched only when its scene is near.
+  const [staged, setStaged] = useState(false);
+  const [nearMap, setNearMap] = useState(false);
+  const showMap = useCallback(() => setNearMap(true), []);
   const mainRef = useRef<HTMLElement>(null);
   const data = weddingContent[lang];
 
@@ -33,22 +37,25 @@ export default function App() {
   }, []);
 
   const handleClose = useCallback(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'instant' });
     setOpen(false);
   }, []);
 
   return (
     <>
       <main ref={mainRef} className="invitation" inert={!open}>
-        <Thread main={mainRef} open={open} lang={lang} />
-        <TopBar data={data} lang={lang} onLang={setLang} onClose={handleClose} />
-        <Invite data={data} lang={lang} />
-        <People data={data} />
-        <Gallery data={data} lang={lang} />
-        <WeddingDate data={data} lang={lang} />
-        <Schedule data={data} lang={lang} />
-        <Venue data={data} lang={lang} />
-        <Closing data={data} />
+        <Stage main={mainRef} data={data} lang={lang} open={open} onStaged={setStaged} onNearMap={showMap}>
+          <TopBar data={data} lang={lang} onLang={setLang} onClose={handleClose} />
+          <div className="opening">
+            <Invite data={data} lang={lang} />
+          </div>
+          <People data={data} />
+          <Gallery data={data} lang={lang} />
+          <WeddingDate data={data} lang={lang} />
+          <Schedule data={data} lang={lang} />
+          <Venue data={data} lang={lang} mapNeeded={!staged || nearMap} />
+          <Closing data={data} />
+        </Stage>
       </main>
       <Welcome data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
     </>

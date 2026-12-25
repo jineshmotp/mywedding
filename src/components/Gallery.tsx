@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import Stack from './reactbits/Stack';
-import { useMotion } from '../lib/useMotion';
 import { ui, type Language, type WeddingData } from '../data/weddingContent';
 
 gsap.registerPlugin(useGSAP);
@@ -18,22 +17,6 @@ export function Gallery({ data, lang }: { data: WeddingData; lang: Language }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const swipeFrom = useRef<number | null>(null);
   const photo = photos[shown];
-  const root = useRef<HTMLElement>(null);
-
-  // The picture of the two together opens to its full size; the others and the prints follow at their own pace.
-  useMotion(root, () => {
-    const [first, ...others] = gsap.utils.toArray<HTMLElement>('.gallery-row figure', root.current);
-    if (first) {
-      gsap.fromTo(first, { clipPath: 'inset(16% 20% 16% 20%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: first, start: 'top 92%', end: 'top 22%', scrub: 0.5 } });
-      gsap.from(first.querySelector('img'), { scale: 1.3, ease: 'none', scrollTrigger: { trigger: first, start: 'top 92%', end: 'top 22%', scrub: 0.5 } });
-    }
-    others.forEach((figure, i) => {
-      gsap.from(figure, { y: () => (window.innerWidth < 700 ? 30 + i * 22 : 70 + i * 40), ease: 'none', scrollTrigger: { trigger: figure, start: 'top bottom', end: 'top 55%', scrub: 0.5 } });
-    });
-    const prints = root.current?.querySelector('.prints');
-    if (prints) gsap.from(prints, { y: 130, rotation: 14, ease: 'none', scrollTrigger: { trigger: prints, start: 'top bottom', end: 'top 40%', scrub: 0.6 } });
-  });
-
   const { contextSafe } = useGSAP({ scope: dialog });
   const arrive = contextSafe((from: gsap.TweenVars) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -60,17 +43,19 @@ export function Gallery({ data, lang }: { data: WeddingData; lang: Language }) {
   };
 
   return (
-    <section ref={root} className="gallery">
-      <h2>{words.gallery}</h2>
-      <div className="gallery-row">
-        {wedding.map((item, i) => (
-          <figure key={item.url}>
-            <button type="button" onClick={() => open(i)} aria-label={`${words.enlarge}: ${item.caption}`}>
-              <img src={item.url} width={item.width} height={item.height} alt="" loading="lazy" />
-            </button>
-            <figcaption>{item.caption}</figcaption>
-          </figure>
-        ))}
+    <section className="gallery">
+      <div className="album">
+        <h2>{words.gallery}</h2>
+        <div className="gallery-row">
+          {wedding.map((item, i) => (
+            <figure key={item.url}>
+              <button type="button" onClick={() => open(i)} aria-label={`${words.enlarge}: ${item.caption}`}>
+                <img src={item.url} width={item.width} height={item.height} alt="" loading="lazy" />
+              </button>
+              <figcaption>{item.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
 
       {engagement.length > 0 && (

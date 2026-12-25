@@ -81,6 +81,9 @@ export interface WeddingData {
     hero: Photo;
     groom: string;
     bride: string;
+    /** Where the face is in each picture (across, down), so that a narrow phone screen keeps it in view. */
+    groomFocus: string;
+    brideFocus: string;
     gallery: Photo[];
     /** Shown as its own group in the gallery. Leave empty to hide it. */
     engagement: Photo[];
@@ -141,6 +144,8 @@ export const weddingContent: Record<Language, WeddingData> = {
       hero: { url: "/images/couple_main.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
       groom: "/images/groom.webp",
       bride: "/images/bride.webp",
+      groomFocus: "24% 14%",
+      brideFocus: "80% 14%",
       gallery: [
         { url: "/images/couple_main.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
         { url: "/images/couple_hands2.webp", caption: "കൈകോർത്ത്", width: 1000, height: 750 },
@@ -206,6 +211,8 @@ export const weddingContent: Record<Language, WeddingData> = {
       hero: { url: "/images/couple_main.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
       groom: "/images/groom.webp",
       bride: "/images/bride.webp",
+      groomFocus: "24% 14%",
+      brideFocus: "80% 14%",
       gallery: [
         { url: "/images/couple_main.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
         { url: "/images/couple_hands2.webp", caption: "Hand in hand", width: 1000, height: 750 },
