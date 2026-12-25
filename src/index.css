@@ -188,7 +188,9 @@ h2 { font-size: clamp(2.5rem, 11vw, 4.6rem); line-height: 1.12; text-wrap: balan
   .gallery-row figure:nth-child(3n + 1) { grid-column: 1; grid-row: span 2; }
   .gallery-row img { aspect-ratio: 4 / 3.1; }
   .gallery-row figure:nth-child(3n + 1) img { aspect-ratio: auto; position: absolute; inset: 0; object-position: 50% 15%; }
-  .engagement { grid-template-columns: 1fr 1fr; align-items: center; padding-block: 110px 130px; }
+  .engagement { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; padding-block: 110px 130px; }
+  .engagement h2 { font-size: clamp(2.3rem, 5.6vw, 4.6rem); }
+  .prints { width: min(100%, 340px); }
   .date { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 6vw; align-items: end; }
   .day { font-size: clamp(17rem, 42vw, 40rem); }
   .month { font-size: clamp(2.6rem, 6vw, 5.6rem); }
