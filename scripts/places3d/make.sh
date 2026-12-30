@@ -20,5 +20,5 @@ inside) render '[{"name":"engine","passes":16,"still":0.4894},{"name":"race","pa
   render '[{"name":"distant","passes":16},{"name":"water","scene":"distant","passes":10,"loop":2.4,"frames":16,"crop":[1780,60,490,285]},{"name":"dam","scene":"distant","passes":10,"loop":2.4,"frames":16,"crop":[860,150,300,190]}]'
   still engine train 82; still near near 80; still distant far 80
   moving race race-moving 100 70; moving pooram pooram-moving 100 62; moving water falls-moving 150 62; moving dam dam-moving 150 62 ;;
-sets) render '[{"name":"porch","passes":50,"scale":0.6},{"name":"porch-tall","passes":50,"scale":0.6},{"name":"seat","passes":50,"scale":0.62},{"name":"seat-tall","passes":50,"scale":0.62},{"name":"board","passes":50},{"name":"board-tall","passes":50},{"name":"turf","passes":60},{"name":"bed","passes":60}]' ;; # then scripts/seat-people.sh
+sets) render '[{"name":"porch","passes":50,"scale":0.46},{"name":"porch-tall","passes":50,"scale":0.42},{"name":"seat","passes":50,"scale":0.62},{"name":"seat-tall","passes":50,"scale":0.62},{"name":"board","passes":50},{"name":"board-tall","passes":50},{"name":"turf","passes":60},{"name":"bed","passes":60}]' ;; # then scripts/seat-people.sh
 esac; done; done

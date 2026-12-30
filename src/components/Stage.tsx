@@ -50,14 +50,14 @@ const TURF: Part = { src: 'turf', box: [-138, 1322, 1300, 260] };
 const SETTINGS: Record<string, Setting> = {
   couple: { size: [1024, 1536], before: TURF },
   walk: { size: [1024, 1535], before: TURF },
-  // His arm against the board of Ottapalam station.
+  // He leans against the side of the board of Ottapalam station.
   jinesh: {
     size: [924, 1536],
     before: { src: 'bed', box: [-158, 1164, 1240, 420] },
-    lean: 3,
-    ring: 560,
-    phone: { behind: { src: 'board-tall', box: [600, 480, 980, 1120] }, room: [70, 1500] },
-    wide: { behind: { src: 'board', box: [600, 480, 1420, 1120] }, room: [40, 1850] },
+    lean: -5,
+    ring: 420,
+    phone: { behind: { src: 'board-tall', box: [-1060, -200, 1520, 1800] }, room: [-1000, 1880], share: 0.92 },
+    wide: { behind: { src: 'board', box: [-1700, -200, 2160, 1800] }, room: [-1640, 2500], share: 0.92 },
   },
   // On the old wall before the Vadakkunnathan.
   keerthi: {
@@ -70,8 +70,8 @@ const SETTINGS: Record<string, Setting> = {
   seated: {
     size: [1220, 1289],
     indoors: true,
-    phone: { behind: { src: 'porch-tall', box: [-540, -2350, 2300, 4500] }, room: [-300, 1820] },
-    wide: { behind: { src: 'porch', box: [-1990, -1350, 5200, 2900] }, share: 0.56 },
+    phone: { behind: { src: 'porch-tall', box: [-1190, -2900, 3600, 5940] }, room: [-725, 2670] },
+    wide: { behind: { src: 'porch', box: [-2890, -2200, 7000, 4100] }, share: 0.425 },
   },
 };
 const settingOf = (scene: Scene, wide: unknown): Setting | undefined => {
@@ -176,7 +176,6 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
       drawing: i ? brideDrawing : groomDrawing,
       air: i ? AIR.day : AIR.dawn,
       ground: [0.68, 0.86],
-      right: i ? 0 : 50,
     });
   });
   const title = all('.album h2');

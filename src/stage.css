@@ -115,10 +115,10 @@
   .is-stage .people article + article .portrait { inset: 20px 20px 20px auto; }
   .is-stage .people article + article .person { margin-left: 0; padding: 0 2vw 0 var(--edge); }
   .is-stage .person h2 { font-size: min(8vw, 18svh); }
-  /* His name over the board of the station; hers on the limewashed wall she sits on, below the temple. */
+  /* His name at the left, he and the board of the station at the right; hers on the limewashed wall she sits on, below the temple. */
   .is-stage .people article:first-child { justify-content: flex-start; }
-  .is-stage .people article:first-child .portrait { width: 74vw; }
-  .is-stage .people article:first-child .person { margin-left: 48vw; padding-top: max(92px, 11svh); }
+  .is-stage .people article:first-child .portrait.is-cut { inset: max(9svh, var(--top) + 6px) 1vw 9svh auto; width: 65vw; }
+  .is-stage .people article:first-child .person { margin-left: var(--edge); padding-top: max(104px, 17svh); }
   .is-stage .people article:first-child .person h2 { font-size: min(7.4vw, 14svh); }
   .is-stage .people article + article { justify-content: flex-end; }
   .is-stage .people article + article .person { padding-bottom: 17.2svh; }
