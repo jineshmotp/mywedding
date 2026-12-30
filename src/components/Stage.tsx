@@ -98,9 +98,6 @@ const REST = 0.42;
 const CHANGE = 1;
 /** Screen heights scrolled for one unit of that time. */
 const PACE = 0.72;
-/** How far one walks from one scene to the next, and how far the hoop stands behind the people; they stand at 1. */
-const WALK = 1.6;
-const BEHIND = 1.15;
 /** The gold line of hoop.webp lies this far from its middle, as a share of its width. */
 const HOOP = 0.43;
 
@@ -144,8 +141,8 @@ interface Circle {
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const part = (t: number, from: number, to: number) => Math.min(1, Math.max(0, (t - from) / (to - from)));
 const walk = gsap.parseEase('sine.inOut');
+const melt = gsap.parseEase('sine.inOut');
 const glide = gsap.parseEase('power2.inOut');
-const circle = ({ x, y, r }: Circle) => `circle(${Math.max(0, r).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
 
 const isPicture = (fill: string) => fill.startsWith('./') || fill.startsWith('http');
 
@@ -154,6 +151,9 @@ const AIR = {
   day: 'url(./images/sky_day.webp) 50% 0 / cover',
   gold: 'url(./images/sky_gold.webp) 50% 0 / cover',
   dusk: 'url(./images/sky_dusk.webp) 50% 0 / cover',
+  /** The skies of the pictures of her wall and of the mana, carried on above them. */
+  wall: 'linear-gradient(#5f8cc0, #7fa2cb 24svh, #b9c9da)',
+  mana: 'linear-gradient(#5f86b3, #7595b9 21svh, #95a1b7)',
 };
 
 function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
@@ -174,14 +174,14 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
   all('.people article').forEach((person, i) => {
     add(person, one('.portrait', person), i ? bride : groom, all('.person-role, .person h2, .person p:not(.person-role)', person), {
       drawing: i ? brideDrawing : groomDrawing,
-      air: i ? AIR.day : AIR.dawn,
+      air: i ? AIR.wall : AIR.dawn,
       ground: [0.68, 0.86],
     });
   });
   // The pictures of the two stand without words; heading and captions are only read aloud.
   all('.album figure').forEach((figure, i) => {
     const { url, drawing } = data.photos.gallery[i];
-    add(figure, figure, url, [], { drawing, air: AIR.day, ground: [0.8, 0.86] });
+    add(figure, figure, url, [], { drawing, air: drawing?.endsWith('/seated') ? AIR.mana : AIR.day, ground: [0.8, 0.86] });
   });
   if (data.photos.engagement.length) {
     add(one('.engagement'), one('.prints'), data.photos.engagement[0].url, all('.engagement-words > *'), {
@@ -200,27 +200,6 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
     ground: [0.47, 0.86, 0.34],
   });
   return scenes;
-}
-
-/** A soft, out-of-focus copy of a picture. Drawn once, so that the page only ever fades it. */
-function blurred(url: string) {
-  const canvas = document.createElement('canvas');
-  const picture = new Image();
-  picture.onload = () => {
-    const ratio = picture.naturalHeight / picture.naturalWidth;
-    const small = document.createElement('canvas');
-    small.width = 14;
-    small.height = Math.max(1, Math.round(14 * ratio));
-    small.getContext('2d')?.drawImage(picture, 0, 0, small.width, small.height);
-    canvas.width = 160;
-    canvas.height = Math.round(160 * ratio);
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(small, 0, 0, canvas.width, canvas.height);
-  };
-  picture.src = url;
-  return canvas;
 }
 
 interface Props {
@@ -411,7 +390,6 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             }
             return place(el, slot);
           };
-          const soft = ({ fill, slot }: Scene) => place(blurred(fill), slot);
           const wide = box.clientWidth >= 900 && box.clientWidth >= box.clientHeight ? 1 : 0;
           const W = box.clientWidth;
           const H = box.clientHeight;
@@ -527,7 +505,7 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             return { x: middle, y: y + height / 2, r: (width / 2) * 1.035 };
           };
           const poses = scenes.map(hoopOf);
-          const [hoopA, hoopB] = [...rings.children] as HTMLElement[];
+          const hoopA = rings.children[0] as HTMLElement;
           const hoopWidth = hoopA.offsetWidth;
           const putHoop = (el: HTMLElement, at: Circle | null, turn = 0) => {
             el.style.visibility = at ? 'visible' : 'hidden';
@@ -542,10 +520,9 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
               size === 1 ? 'none' : `translate(${(x - size * feet.x).toFixed(2)}px, ${(y - size * feet.y).toFixed(2)}px) scale(${size.toFixed(4)})`;
           };
           const map = mapAt >= 0 ? scenes[mapAt].handOver : undefined;
-          const openMap = (at: Circle | null, strength: number) => {
+          const openMap = (strength: number) => {
             if (!map) return;
             map.style.opacity = strength.toFixed(3);
-            map.style.clipPath = at ? circle({ x: at.x - places[mapAt].x, y: at.y - places[mapAt].y, r: at.r * 0.98 }) : 'none';
           };
 
           /** The whole stage at one moment of the walk. Everything follows from the time alone, so it runs back as well. */
@@ -562,14 +539,13 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             ground.style.transform = `translateY(${bank.toFixed(1)}px)`;
 
             const seen = new Set<HTMLElement>();
-            let leaving = 1;
+            /** How strongly each world is seen; the others fully. */
+            const strength = new Map<HTMLElement, number>();
             const show = (n: number) => {
               seen.add(bodies[n]);
               bodies[n].style.visibility = 'visible';
             };
-            let clip: Circle | null = null;
-            openMap(null, back && t < 1 ? 1 : next === mapAt && t === 1 ? 1 : 0);
-            putHoop(hoopB, null);
+            openMap(back && t < 1 ? 1 : next === mapAt && t === 1 ? 1 : 0);
 
             if (t === 0 || t === 1) {
               const n = t ? next : i;
@@ -578,56 +554,45 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
               bodies[n].style.clipPath = 'none';
               putHoop(hoopA, n === mapAt ? null : poses[n]);
             } else if (through) {
-              // Past the people, through the hoop: nearer things grow faster, all from the same eye.
+              // The eye goes on along the bank: these people drift away with it and melt, and the next ones form in their place.
               const far = H * 0.04;
-              const gone = WALK * e;
-              const left = WALK * (1 - e);
-              const near = gone < 0.92 ? 1 / (1 - gone) : 0;
-              const hoop = gone < BEHIND * 0.93 ? BEHIND / (BEHIND - gone) : 0;
-              const x = mix(from.x, mix(W / 2, to.x, e), e);
               const horizon = bank - far;
-              const base = from.y + from.r - (banks[i] - far);
-              if (hoop) clip = { x, y: horizon + (base - from.r) * hoop, r: from.r * hoop };
-              putHoop(hoopA, clip);
-              if (near) {
-                const feet = places[i].y + places[i].height - (banks[i] - far);
-                // A place that fills the screen dissolves as one walks on; people alone are passed by.
-                const inside = settingOf(scenes[i], wide)?.indoors;
-                if (inside) leaving = 1 - part(e, 0.04, 0.34);
-                const side = inside ? 0 : (wide ? places[i].x + places[i].width / 2 > W / 2 : i % 2 === 0) ? 1 : -1;
-                show(i);
-                bodies[i].style.clipPath = 'none';
-                bodies[i].style.zIndex = '2';
-                putBody(i, near, from.x + side * places[i].width * 1.9 * e * near, horizon + feet * near);
-              }
-              const size = 1 / (1 + left);
-              const feet = places[next].y + places[next].height - (banks[next] - far);
-              const nx = mix(x, to.x, e);
-              show(next);
+              const drift = W * (wide ? 0.2 : 0.34);
+              const inside = Boolean(settingOf(scenes[i], wide)?.indoors);
+              const put = (n: number, size: number, x: number) => {
+                const { x: left, y, width, height } = places[n];
+                show(n);
+                bodies[n].style.clipPath = 'none';
+                putBody(n, size, left + width / 2 + x, horizon + (y + height - (banks[n] - far)) * size);
+              };
+              strength.set(bodies[i], 1 - melt(part(t, 0.12, inside ? 0.72 : 0.6)));
+              strength.set(bodies[next], melt(part(t, inside ? 0.24 : 0.34, 0.88)));
+              bodies[i].style.zIndex = '2';
               bodies[next].style.zIndex = '1';
-              bodies[next].style.clipPath = clip ? circle({ ...clip, r: clip.r * 0.98 }) : 'none';
-              putBody(next, size, nx, horizon + feet * size);
-              const small = BEHIND / (BEHIND + left);
-              putHoop(hoopB, { x: nx, y: horizon + (to.y - (banks[next] - far)) * small, r: to.r * small });
+              // A place that fills the screen comes nearer instead of sliding, so that no edge of it is seen.
+              put(i, 1 + (inside ? 0.16 : 0.08) * e, inside ? 0 : -drift * e);
+              put(next, 1 - (settingOf(scenes[next], wide)?.indoors ? -0.14 : 0.1) * (1 - e), settingOf(scenes[next], wide)?.indoors ? 0 : drift * (1 - e));
+              putHoop(hoopA, { x: mix(from.x, to.x, e), y: mix(from.y, to.y, e), r: mix(from.r, to.r, e) }, 200 * e);
             } else if (next === mapAt) {
-              // The lace is drawn up through the hoop, which rolls to the map and opens it.
+              // The lace is drawn up through the hoop, which rolls away and widens while the map forms.
               const roll = glide(part(t, 0.12, 0.52));
               const open = part(t, 0.42, 1);
               const at = { x: mix(from.x, to.x, roll), y: mix(from.y, to.y, roll), r: mix(from.r, wide ? 64 : 44, roll) };
               at.r *= Math.pow(to.r / (wide ? 64 : 44), open * open * (3 - 2 * open));
               show(i);
               putHoop(hoopA, at, 360 * roll);
-              openMap(at, part(t, 0.4, 0.5));
+              openMap(melt(part(t, 0.4, 0.92)));
             } else if (back) {
               // The map closes into the hoop; the couple come forward with it.
               const shut = glide(part(t, 0, 0.5));
               const come = walk(part(t, 0.34, 1));
-              const size = mix(0.5, 1, come);
+              const size = mix(0.86, 1, come);
               const horizon = bank - H * 0.04;
               const y = horizon + (to.y - (banks[next] - H * 0.04)) * size;
               const at = { x: mix(from.x, to.x, shut), y: mix(from.y, y, shut), r: from.r * Math.pow((to.r * size) / from.r, shut) };
               putHoop(hoopA, at);
-              openMap(at, 1 - part(t, 0.34, 0.5));
+              openMap(1 - melt(part(t, 0.06, 0.62)));
+              strength.set(bodies[next], melt(part(t, 0.34, 0.9)));
               show(next);
               bodies[next].style.clipPath = 'none';
               putBody(next, size, at.x, horizon + (places[next].y + places[next].height - (banks[next] - H * 0.04)) * size);
@@ -639,11 +604,15 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             }
             bodies.forEach(world => {
               // Parts inside may have been made visible again on the way back, so the strength goes as well.
-              world.style.opacity = !seen.has(world) ? '0' : world === bodies[i] && leaving < 1 ? leaving.toFixed(3) : '1';
+              world.style.opacity = !seen.has(world) ? '0' : (strength.get(world) ?? 1).toFixed(3);
               if (!seen.has(world)) world.style.visibility = 'hidden';
             });
 
-            // Inside the hoop the next hour of the day has already begun.
+            // The hoop goes along faintly, and is whole again where it stops; it leaves the screen for the map.
+            const away = next === mapAt ? 1 - part(t, 0.4, 0.66) : back ? part(t, 0.3, 0.7) : 1 - 0.75 * Math.sin(Math.PI * t);
+            hoopA.style.opacity = away.toFixed(3);
+
+            // One hour of the day melts into the next.
             const now = t === 1 ? next : i;
             const other = skies[next] !== skies[i] && t > 0 && t < 1;
             skies.forEach(el => (el.style.visibility = 'hidden'));
@@ -652,8 +621,8 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             skies[now].style.clipPath = 'none';
             if (other) {
               skies[next].style.visibility = 'visible';
-              skies[next].style.opacity = through ? '1' : part(t, 0.1, 0.9).toFixed(3);
-              skies[next].style.clipPath = clip ? circle({ ...clip, r: clip.r * 0.99 }) : 'none';
+              skies[next].style.opacity = melt(part(t, 0.08, 0.92)).toFixed(3);
+              skies[next].style.clipPath = 'none';
             }
 
             // The next drawing begins as soon as it can be seen.
@@ -711,7 +680,6 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
               from = Math.max(from, to);
             });
           });
-          const covered: HTMLElement[] = [];
 
           tl.fromTo('.progress', { scaleX: 0 }, { scaleX: 1, duration: total }, 0);
           tl.to('.cue', { y: 40, opacity: 0, duration: 0.2 }, REST * 0.6);
@@ -726,10 +694,15 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             if (before.handOver && i !== mapAt) tl.to(before.handOver, { opacity: 0, duration: 0.08 }, at);
 
             const inside = Boolean(settingOf(scene, wide)?.indoors);
-            if (inside !== Boolean(settingOf(before, wide)?.indoors)) tl.to(ground, { opacity: inside ? 0 : 1, duration: 0.5 }, at + (inside ? 0.4 : 0));
+            if (inside !== Boolean(settingOf(before, wide)?.indoors)) tl.to(ground, { opacity: inside ? 0 : 1, duration: inside ? 0.12 : 0.04 }, at + (inside ? 0.88 : 0));
             // The pale light behind words is there only where the landscape shows and there are words.
             const lit = (s: Scene) => s.arrive.length > 0 && !settingOf(s, wide)?.indoors;
             if (lit(scene) !== lit(before)) tl.to('.veil', { opacity: lit(scene) ? 1 : 0, duration: 0.5 }, at + (lit(scene) ? 0 : 0.2));
+
+            // Nothing runs by behind the two hand in hand, nor behind the grass at his feet.
+            const calm = (s: Scene) => (s.drawing?.endsWith('/walk') ? 2 : s.drawing?.endsWith('/jinesh') ? 1 : 0);
+            if (calm(scene) > 0 !== calm(before) > 0) tl.to('.line.is-mud', { autoAlpha: calm(scene) > 0 ? 0 : 1, duration: 0.3 }, at + 0.1);
+            if (calm(scene) > 1 !== calm(before) > 1) tl.to('.line:not(.is-mud)', { autoAlpha: calm(scene) > 1 ? 0 : 1, duration: 0.3 }, at + 0.1);
 
             tl.to(shade, { opacity: shadeOf(scene.slot), duration: 0.5 }, at + (shadeOf(scene.slot) ? 0.4 : 0));
 
@@ -738,25 +711,18 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             if (i + 1 === mapAt) {
               tl.to(holder, { height: 0, duration: 0.3, ease: 'power1.in' }, at).to(holder, { autoAlpha: 0, duration: 0.02 }, at + 0.29);
             } else if (!before.drawing && !scene.drawing) {
-              tl.to(holder, { ...to, rotation: scene.print ? -2.5 : 0, duration: 0.86, ease: 'power2.inOut' }, at + 0.07);
-              if (before.print) tl.to(mat, { opacity: 0, duration: 0.3 }, at + 0.1);
-              // What it holds loses focus, and comes back as something else.
-              const added: HTMLElement[] = [];
-              if (isPicture(before.fill)) added.push(soft(before));
-              if (isPicture(scene.fill)) added.push(soft(scene));
-              const clearLayer = layer(scene);
-              added.push(clearLayer);
+              // It drifts away and melts like the people do, and forms again in its new place as the next thing.
+              const from = places[i];
+              const drift = W * (wide ? 0.12 : 0.24);
+              const turned = at + 0.48;
+              tl.to(holder, { x: from.x - drift, opacity: 0, duration: 0.4, ease: 'sine.inOut' }, at + 0.08);
+              tl.set(holder, { ...to, x: to.x + drift, rotation: scene.print ? -2.5 : 0 }, turned);
+              tl.set(mat, { opacity: scene.print ? 1 : 0 }, turned);
+              const added = layer(scene);
               gsap.set(added, { autoAlpha: 0 });
-              const last = added.length - 1;
-              added.forEach((el, n) => {
-                const start = at + 0.08 + n * (last > 1 ? 0.25 : 0.24);
-                const duration = last > 1 ? 0.27 : 0.34;
-                tl.to(el, { autoAlpha: 1, duration }, start);
-              });
-              // Nothing underneath needs painting once it is covered.
-              covered.push(shown, ...added.slice(0, -1));
-              tl.set(covered.splice(0), { visibility: 'hidden' }, at + CHANGE);
-              shown = clearLayer;
+              tl.set(added, { autoAlpha: 1 }, turned).set(shown, { visibility: 'hidden' }, turned);
+              tl.to(holder, { x: to.x, opacity: 1, duration: 0.44, ease: 'sine.inOut' }, turned + 0.01);
+              shown = added;
             }
 
             tl.fromTo(scene.arrive, { y: 58, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, stagger: { amount: 0.14 }, ease: 'power2.out' }, at + 0.5);
@@ -875,7 +841,6 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
         <img className="garland is-left" src="./images/garland.webp" width={620} height={900} alt="" />
         <img className="garland is-right" src="./images/garland.webp" width={620} height={900} alt="" />
         <div ref={hoops} className="hoops" aria-hidden="true">
-          <img src="./images/hoop.webp" width={1000} height={1000} alt="" />
           <img src="./images/hoop.webp" width={1000} height={1000} alt="" />
         </div>
         <div ref={worlds} className="worlds" aria-hidden="true">
