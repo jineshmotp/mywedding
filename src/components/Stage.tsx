@@ -109,7 +109,7 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
     });
   }
   add(one('.date'), one('.day'), 'var(--day-cover)', all('.date-title, .date-more'), { air: AIR.gold, handOver: one('.day') ?? undefined, right: 46, ground: [0.96, 0.98, 1.62] });
-  add(one('.schedule'), one('.schedule-line'), 'var(--lace)', all('.schedule h2, .schedule li'), { titled: true, right: 32, ground: [0.96, 0.98, 1.62] });
+  add(one('.schedule'), one('.schedule-line'), 'url(./images/lace.webp) 50% 0 / 100% auto repeat-y', all('.schedule h2, .schedule li'), { titled: true, right: 32, ground: [0.96, 0.98, 1.62] });
   add(one('.venue'), one('.venue-map'), '#e4d5dc', all('.venue h2, .venue-name, .venue address, .directions'), { handOver: one('.venue-map') ?? undefined, titled: true });
   add(one('.closing'), one('.closing-slot'), hero.url, all('.contacts h2, .contacts > p, .contacts li, .farewell'), {
     drawing: hero.drawing,
