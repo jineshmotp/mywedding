@@ -41,6 +41,8 @@ export interface Photo {
   caption: string;
   width: number;
   height: number;
+  /** The picture speaks for itself: its caption is only read aloud. */
+  bare?: boolean;
 }
 
 export interface WeddingData {
@@ -72,6 +74,8 @@ export interface WeddingData {
   };
   timeline: TimelineEvent[];
   buttons: {
+    /** Small line over the button of the first screen, and the button itself. */
+    toOpen: string;
     viewInvite: string;
     backToWelcome: string;
     getDirections: string;
@@ -136,7 +140,8 @@ export const weddingContent: Record<Language, WeddingData> = {
       { time: "11:30", title: "കേരളീയ സദ്യ", desc: "തൂശനിലയിൽ വിഭവസമൃദ്ധമായ സദ്യ" },
     ],
     buttons: {
-      viewInvite: "ക്ഷണക്കത്ത് തുറക്കൂ",
+      toOpen: "ക്ഷണക്കത്ത് തുറക്കാൻ",
+      viewInvite: "ഇവിടെ ക്ലിക്ക് ചെയ്യൂ",
       backToWelcome: "സ്വാഗതം",
       getDirections: "വഴി കണ്ടെത്തുക (Google\u00a0Maps)",
       addToCalendar: "കലണ്ടറിൽ കുറിക്കുക",
@@ -151,7 +156,7 @@ export const weddingContent: Record<Language, WeddingData> = {
       brideDrawing: './images/keerthi',
       gallery: [
         { url: './images/walk_whole.webp', drawing: './images/walk', caption: 'കൈകോർത്ത് ഒരുമിച്ച്', width: 1024, height: 1535 },
-        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'വരിക്കാശ്ശേരി മനയുടെ പടിയിൽ', width: 1220, height: 1289 },
+        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'വരിക്കാശ്ശേരി മനയുടെ പടിയിൽ', width: 1820, height: 2200, bare: true },
       ],
       engagement: [
         { url: './images/ring_1.webp', caption: 'ഞങ്ങളുടെ മോതിരങ്ങൾ', width: 800, height: 1200 },
@@ -203,7 +208,8 @@ export const weddingContent: Record<Language, WeddingData> = {
       { time: "11:30", title: "Kerala sadhya", desc: "A full feast served on a banana leaf" },
     ],
     buttons: {
-      viewInvite: "Open the invitation",
+      toOpen: "To open the invitation",
+      viewInvite: "Click here",
       backToWelcome: "Welcome",
       getDirections: "Get Directions (Google\u00a0Maps)",
       addToCalendar: "Save to Calendar",
@@ -218,7 +224,7 @@ export const weddingContent: Record<Language, WeddingData> = {
       brideDrawing: './images/keerthi',
       gallery: [
         { url: './images/walk_whole.webp', drawing: './images/walk', caption: 'Hand in hand', width: 1024, height: 1535 },
-        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'On the steps of Varikkassery Mana', width: 1220, height: 1289 },
+        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'On the steps of Varikkassery Mana', width: 1820, height: 2200, bare: true },
       ],
       engagement: [
         { url: './images/ring_1.webp', caption: 'Our rings', width: 800, height: 1200 },

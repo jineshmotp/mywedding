@@ -88,7 +88,7 @@ function near() {
   strip(6000, 1000, 5); const pooram0 = 3470, pooram1 = 4710; bankLand(706, 626, (px, v) => (px > pooram0 - 160 && px < pooram1 + 160 ? smooth(Math.min(px - pooram0 + 160, pooram1 + 160 - px) / 140) : 0) * (v < 0.72 ? 1 : 0));
   // hedges far back, so the ground ends in green
   for (let x = -40; x < 6060; x += 34) bush(at(x, rnd(626, 634)), rnd(0.35, 0.75)); for (let i = 0; i < 90; i++) { const x = rnd(-40, 6040); if ((x > 640 && x < 2880) || (x > 2880 && x < 3440) || (x > 3560 && x < 4600) || (x > 5120 && x < 5760)) continue; tree(at(x, rnd(630, 640)), rnd(0.6, 1.25)); }
-  P.track(X(-60), X(2850), far(690)); P.station(at(1735, 676), 0.94); P.fort(at(1030, 588), 1.2, -Math.PI / 2, 2.5); P.mana(at(2490, 672), 0.72);
+  P.track(X(-60), X(2850), far(690)); P.station(at(1735, 676), 0.94, false); P.fort(at(1030, 588), 1.2, -Math.PI / 2, 2.5); P.mana(at(2490, 672), 0.72);
   palmyra(at(112, 668), 4.7, 1.35); palmyra(at(330, 660), 3.5, 1.1); palmyra(at(424, 672), 3.3, 1.05); palmyra(at(560, 664), 4.4, 1.25); coconut(at(1590, 640), 4.7, 0.3, 1.15); coconut(at(2110, 650), 4.6, 0.3, 1.15);
   P.masjid(at(3140, 672), 0.86); coconut(at(2905, 660), 4.6, 0.4, 1.15); palmyra(at(3440, 652), 4.6, 1.3); coconut(at(3010, 648), 4.3, 0.5, 1.1);
   P.gopuram(at(4090, 652), 1.36, 0.12); coconut(at(4700, 650), 4.6, 0.4, 1.15); coconut(at(5075, 654), 4.4, -0.35, 1.1); coconut(at(5860, 660), 4.7, 0.35, 1.15); for (const [x, s] of [[3590, 1.8], [3500, 1.2], [4600, 1.8], [4690, 1.2]]) tree(at(x, 638), s, 0.6);
@@ -114,22 +114,30 @@ function engine() { strip(1330, 150, 3); P.train(X(-1330), X(2660), far(125), 1.
  */
 const DAY = { sun: { color: '#ffe3b8', power: 3.3, high: 0.72, turn: 3.75, soft: 0.035, sky: 0.8 }, sky: ['#bcd6e2', '#ffeedd'], bounce: '#b08a68', shadow: 8192 };
 const fade = (x, stops, x0, y0, x1, y1) => { x.save(); x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(x0, y0, x1, y1); stops.forEach(([p, a]) => g.addColorStop(p, `rgba(0,0,0,${a})`)); x.fillStyle = g; x.fillRect(0, 0, S.W, S.H); x.restore(); };
-/** The porch of the mana, 3900 x 3050; the painting of the two (1220 x 1289) lies at 1700, 1350. */
-function porch() { // it thins out at the top, where the title stands on a phone
-  view(9); start(3900, 3050, 4); S.calm = 0; P.steps(); P.mana(V(0, 6.6, 0.12), 1.5); P.door(V(0, 6.6 + 0.2, 0.42), 1.5);
+const PAPER = '#fffaf3';
+/** The whole mana with the steps in front of it. ox, oy: where the painting of the two (1220 x 1289) lies in the picture; `up`: the height of the horizon in it. */
+function house(w, h, ox, oy, up, far, trees, low) {
+  view(9); start(w, h, 4); S.calm = 0; const s = 1.08, D = far - 4.6; P.flight(D - 0.1, 0.8); P.varikkassery(V(0, D, 0.5), s);
   P.ghost([[-0.27, 0.12, 1.02, 0.24, 0.17, 0.42], [-0.22, 0.08, 1.5, 0.1, 0.11, 0.14], [-0.3, -0.2, 0.55, 0.18, 0.3, 0.3], [0.27, 0.08, 0.95, 0.2, 0.17, 0.4], [0.28, 0.08, 1.36, 0.1, 0.12, 0.14], [0.1, -0.3, 0.42, 0.36, 0.38, 0.42]]);
-  sheet(220, 120, (u, v) => { const x = lerp(-9, 9, u), d = lerp(-3.6, 9, v), n = fbm(x * 0.8, d * 0.8), f = fbm(x * 7, d * 7, 3, 3); return [V(x, d, n * 0.012 + f * 0.012), C('#b98355').lerp(C('#d2a070'), clamp(0.5 + n * 1.2 + f * 0.5))]; }, mat('ground', { rough: 0.95, bump: 0.35, scale: 16, vary: 0.25 }));
-  const g = []; for (let i = 0; i < 9000; i++) { const e = R() < 0.5 ? -1 : 1, x = e * rnd(1.95, 7), d = 0.24 - Math.abs(rnd(0, 0.25) * rnd(0, 1)); g.push(V(x, d, 0)); } blades(g, 0.13, ['#7c9448', '#9aa65a', '#637f3e'], 0.5, 0.006);
-  for (const [x, d, s] of [[-8.2, 6.5, 2.4], [8.2, 6.6, 2.5], [-9.2, 9, 3.2], [9.4, 9.5, 3.2]]) tree(V(x, d), s, 0.5); for (const [x, d, s] of [[-5.6, 4.5, 0.8], [5.8, 4.6, 0.8], [-6.6, 4.2, 1.1], [6.7, 4.4, 1.0]]) bush(V(x, d), s); coconut(V(-5.6, 11), 8.2, 0.7, 1.9); coconut(V(5.4, 11.5), 8.6, -0.6, 1.9); plant();
-  P.leafy(V(-2.35, 0.05, 0.16), 0.34, 0.32, 900, ['#f39a26', '#f6c445', '#e0702a'], 22, 0.2); P.leafy(V(2.4, 0.05, 0.16), 0.36, 0.34, 900, ['#d43a55', '#f3a3b8', '#fbf3e2'], 22, 0.2);
-  return { ...DAY, fog: ['#f0dccb', 7, 34], eye: { x: 1700 + 610, y: 1350 + 330, scale: 890, back: 4.6, height: 1.07 }, paint: { front: x => { fade(x, [[0, 0], [0.12, 0.1], [0.3, 1], [1, 1]], 900, 0, 2300, 0); fade(x, [[0, 1], [1, 0]], 3500, 0, 3900, 0); fade(x, [[0, 1], [0.35, 1], [1, 0]], 0, 2640, 0, 3040); fade(x, [[0, 0], [1, 1]], 0, 60, 0, 620); } } };
+  sheet(260, 200, (u, v) => { const x = lerp(-22, 22, u), d = lerp(-3.8, 34, v * v), n = fbm(x * 0.8, d * 0.8), f = fbm(x * 7, d * 7, 3, 3); return [V(x, d, n * 0.012 + f * 0.012), C('#b98355').lerp(C('#d2a070'), clamp(0.5 + n * 1.2 + f * 0.5)).lerp(C('#6f8a45'), smooth((Math.abs(x) - 6.4) * 0.6 + n))]; }, mat('ground', { rough: 0.95, bump: 0.35, scale: 16, vary: 0.25 }));
+  const g = []; for (let i = 0; i < 12000; i++) { const e = R() < 0.5 ? -1 : 1, x = e * rnd(1.86, 2.02), d = rnd(-0.6, D); if (R() < 0.3) g.push(V(x, d, 0)); } for (let i = 0; i < 26000; i++) { const e = R() < 0.5 ? -1 : 1; g.push(V(e * rnd(6.6, 15), rnd(1, D + 4), 0)); } blades(g, 0.13, ['#7c9448', '#9aa65a', '#637f3e'], 0.5, 0.008);
+  for (const [x, d, q] of trees) tree(V(x, D + d), q, 0.5); for (let i = 0; i < 34; i++) { const e = R() < 0.5 ? -1 : 1; tree(V(e * rnd(0, 20), D + rnd(7, 13)), rnd(2.2, 3.4), 0.5); } for (const e of [-1, 1]) { for (let i = 0; i < 9; i++) bush(V(e * rnd(5.4, 8.5), D + rnd(-1.4, 1)), rnd(0.4, 0.8)); coconut(V(e * 6.3, D + 1.5), 7.4, e * -0.7, 1.7); coconut(V(e * 8.6, D + 4), 8.6, e * 0.5, 1.8); coconut(V(e * 4.6, D + 7), 8.6, e * 0.5, 1.7); } plant();
+ 
+  return { ...DAY, fog: ['#e9dccf', far + 1, 70], eye: { x: ox + 610, y: oy + up, scale: 890, back: 4.6, height: (1289 - up) / 890, look: D * 0.5, span: D * 0.5 + 9 }, paint: { front: x => low && fade(x, [[0, 1], [1, 0]], 0, low, 0, h - 10) } };
 }
-/** The palm and its platform behind her, 1900 x 2500; her painting (1024 x 1536) lies at 440, 900. */
-function seat() {
-  view(9); start(1900, 2500, 6); S.calm = 0; P.thara(0.92, 1.05, 0.5); P.ghost([[-0.12, 0.1, 1.0, 0.24, 0.17, 0.42], [-0.02, 0.06, 1.42, 0.1, 0.11, 0.14], [0, -0.18, 0.45, 0.36, 0.34, 0.45]]);
-  const g = []; for (let i = 0; i < 2600; i++) { const a = rnd(-Math.PI, 0), r = 1.12 + Math.abs(rnd(0, 0.16) * R()); g.push(V(Math.cos(a) * r, 0.92 + Math.sin(a) * r, 0)); } blades(g, 0.13, ['#7c9448', '#9aa65a', '#637f3e', '#bdb873'], 0.5, 0.006); for (const [x, s] of [[-0.98, 0.2], [1.0, 0.24]]) P.leafy(V(x, 0.5, 0.08), s, s, 420, ['#d43a55', '#f3a3b8', '#fbf3e2'], 10);
-  return { ...DAY, fog: null, eye: { x: 440 + 500, y: 900 + 400, scale: 1000, back: 4.6, height: 1.12 }, paint: { back: shade(440 + 500, 900 + 1500, 760, 60, 0.42), front: x => { fade(x, [[0, 0], [1, 1]], 0, 0, 0, 900); fade(x, [[0, 0], [1, 1]], 0, 0, 70, 0); fade(x, [[0, 1], [1, 0]], 1830, 0, 1900, 0); } } };
+const porch = () => house(5200, 2900, 1990, 1350, 220, 12.4, [[-8.4, 0, 2.2], [8.4, 0.3, 2.3], [-10.5, 2, 3], [10.8, 2, 3.1], [-13, 1, 3], [13, 1, 3]]);
+const porchTall = () => house(2300, 4500, 540, 2350, 40, 24, [[-7.6, 0, 2.2], [7.6, 0.3, 2.3], [-9, 3, 3], [9, 3, 3]]);
+/** The old wall before the Vadakkunnathan, on which she sits; her painting (1024 x 1536) lies at ox, oy. x, far, s: the gateway, in the pixels of the painting and in metres. */
+function wall(w, h, ox, oy, gx, far, s, low) {
+  view(9); start(w, h, 6); S.calm = 0; const D = far - 4.6, r = 4600 / far, X0 = (gx - 500) / r, top = 0.62; P.compound(-3.2, 2.6, top); P.gopuram(V(X0, D, 0), s, 0.03);
+  P.ghost([[-0.2, 0.12, 1.02, 0.22, 0.17, 0.4], [-0.16, 0.08, 1.38, 0.1, 0.11, 0.14], [-0.12, -0.16, 0.45, 0.32, 0.28, 0.45]]);
+  sheet(260, 200, (u, v) => { const x = lerp(-24, 24, u), d = lerp(-3.8, 40, v * v), n = fbm(x * 0.8, d * 0.8), f = fbm(x * 7, d * 7, 3, 3), way = smooth((1.0 * s * (1 + (D - d) * 0.03) - Math.abs(x - X0 * clamp(d / D + 0.0))) * 3) * (d > 0.4 && d < D ? 1 : 0); return [V(x, d, n * 0.012 + f * 0.012), C('#7f9a4c').lerp(C('#b98a5c'), clamp((d < 0.4 ? 0.85 : 0.25) + n * 1.3 + f * 0.4)).lerp(C('#b0a390'), way * 0.9)]; }, mat('ground', { rough: 0.95, bump: 0.35, scale: 16, vary: 0.25 }));
+  const g = []; for (let i = 0; i < 16000; i++) g.push(V(rnd(-3.2, 2.6), -0.04 - Math.abs(rnd(0, 0.24) * rnd(0, 1)), 0)); for (let i = 0; i < 42000; i++) { const d = rnd(0.6, D + 5), x = rnd(-14, 14); if (Math.abs(x - (X0 * d) / D) > 1.15 * s && fbm(x * 0.9, d * 0.9) > -0.12) g.push(V(x, d, 0)); } blades(g, 0.1, ['#7c9448', '#9aa65a', '#637f3e', '#b5b36c'], 0.5, 0.006);
+  const W2 = 2.75 * s; for (const [e, x, d, q] of [[-1, 0.9, 0.6, 1.5], [1, 0.9, 0.5, 1.5], [-1, 2.4, 1.2, 1.9], [1, 2.4, 1.1, 2.0], [-1, 4.2, 0.4, 1.8], [1, 4.2, 0.6, 1.8], [-1, 6, 1.5, 2.2], [1, 6, 1.4, 2.2], [1, 8, 1, 2.1], [-1, 8, 1, 2.1]]) tree(V(X0 + e * (W2 + x), D + d), q, 0.35); for (let i = 0; i < 30; i++) tree(V(X0 + rnd(-13, 13), D + rnd(3.4, 7)), rnd(1.2, 1.7), 0.4); for (let i = 0; i < 16; i++) { const e = R() < 0.5 ? -1 : 1; bush(V(X0 + e * rnd(W2 + 0.2, W2 + 6), D + rnd(-1.2, 0.2)), rnd(0.25, 0.5)); } plant();
+  return { ...DAY, fog: ['#e4ddd0', 14, 60], eye: { x: ox + 500, y: oy + 400, scale: 1000, back: 4.6, height: 1.12, look: D * 0.5, span: D * 0.5 + 8 }, paint: { front: x => { if (!low) return; x.save(); x.globalCompositeOperation = 'source-atop'; const g = x.createLinearGradient(0, oy + 1560, 0, oy + low); g.addColorStop(0, 'rgba(255,250,243,0)'); g.addColorStop(1, PAPER); x.fillStyle = g; x.fillRect(0, oy + 1560, w, h); x.restore(); } } };
 }
+const seat = () => wall(4200, 2400, 2400, 560, -620, 16, 0.77);
+const seatTall = () => wall(2000, 3500, 240, 900, 1010, 17, 0.65, 1800);
 /** A soft shadow on the bank. */
 const shade = (cx, cy, rx, ry, a) => x => { x.save(); x.translate(cx, cy); x.scale(1, ry / rx); const g = x.createRadialGradient(0, 0, 0, 0, 0, rx); [[0, a], [0.55, a * 0.7], [1, 0]].forEach(([p, k]) => g.addColorStop(p, `rgba(38,34,14,${k})`)); x.fillStyle = g; x.fillRect(-rx, -rx, 2 * rx, 2 * rx); x.restore(); };
 /** The grass in front of their feet, 1300 x 260 with the foot of the painting at 200. */
@@ -139,13 +147,19 @@ function bed() {
   view(9); start(1240, 420, 12); S.calm = 0; const mix = ['#f39a26', '#f6c445', '#d43a55', '#f3a3b8', '#fbf3e2']; for (const [x, w, h] of [[-0.4, 0.19, 0.19], [-0.24, 0.2, 0.25], [0, 0.21, 0.23], [0.23, 0.2, 0.26], [0.4, 0.19, 0.19], [-0.12, 0.17, 0.2], [0.12, 0.17, 0.2]]) { P.leafy(V(x, 0.02, 0.05), w, h, 2300, mix, 13, 0.13); P.core(V(x, 0.03, 0.03 + h * 0.4), w * 0.8, h * 0.46); }
   const g = []; for (let i = 0; i < 4600; i++) { const x = rnd(-0.58, 0.58); if (R() < 1 - Math.abs(x / 0.6) ** 3) g.push(V(x, rnd(-0.22, -0.08), 0)); } blades(g, 0.07, ['#7c9448', '#9aa65a', '#637f3e', '#bdb873'], 0.5, 0.0045); return { ...DAY, fog: null, eye: { x: 620, y: -700, scale: 1050, back: 4.6, height: 1.0 }, paint: { front: x => { fade(x, [[0, 0], [1, 1]], 0, 0, 110, 0); fade(x, [[0, 1], [1, 0]], 1130, 0, 1240, 0); fade(x, [[0, 1], [1, 0]], 0, 385, 0, 418); } } };
 }
+/** The board of the station beside him, on which his arm rests; his painting (924 x 1536) lies at -600, -480. */
+function board(w, wide) {
+  view(9); start(w, 1120, 9); S.calm = 0; P.nameboard(0.27, wide, 0.4, 0.92, 0.125); P.ghost([[0.18, 0.0, 0.95, 0.12, 0.1, 0.4], [0.02, 0.0, 0.9, 0.2, 0.12, 0.4]]);
+  const g = []; for (let i = 0; i < 9000; i++) { const x = rnd(0.2, 0.34 + wide), e = Math.min(1, (0.34 + wide - x) * 5); if (R() < e) g.push(V(x, rnd(-0.06, 0.3), 0)); } blades(g, 0.1, ['#7c9448', '#9aa65a', '#637f3e', '#bdb873'], 0.5, 0.0045);
+  return { ...DAY, fog: null, eye: { x: 462 - 600, y: 300 - 480, scale: 1050, back: 4.6, height: 1200 / 1050 } };
+}
 /** What grows where the two pictures of the opening become one: palms over a thicket that thins out to both sides. */
 function grove() {
   start(760, 1300, 21); S.calm = 0.4; coconut(at(372, 1090), 5.6, -0.5, 1.25); coconut(at(430, 1130), 4.3, 0.55, 1.1); coconut(at(330, 1150), 2.9, -0.35, 0.9); for (let i = 0; i < 46; i++) { const u = rnd(-1, 1), p = at(380 + u * 175, rnd(1000, 1170) + 40 * u * u); tree(p, rnd(0.55, 0.95) * (1 - 0.5 * u * u), 0.22); }
   for (let i = 0; i < 90; i++) { const u = rnd(-1, 1); bush(at(380 + u * 300, 1225 - rnd(0, 150) * (1 - Math.abs(u) * 0.7)), rnd(0.28, 0.5) * (1.1 - 0.6 * Math.abs(u))); } const g = []; for (let i = 0; i < 9000; i++) { const u = rnd(-1, 1) * Math.sqrt(R()); g.push(at(380 + u * 330, 1245 - rnd(0, 120) * (1 - Math.abs(u)))); } blades(g, 0.2, ['#6f9042', '#8fa650', '#57792f'], 0.5, 0.014); plant();
   return { sun: { color: '#ffd7a4', power: 2.9, high: 0.62, turn: -0.72, soft: 0.06, sky: 1.2 }, sky: ['#b0bfe0', '#ffdcc0'], bounce: '#96855a', fog: null };
 }
-const all = { grove, palakkad, thrissur, 'palakkad-tall': palakkadTall, 'thrissur-tall': thrissurTall, near, distant, race, engine, porch, seat, turf, bed };
+const all = { grove, 'porch-tall': porchTall, 'seat-tall': seatTall, board: () => board(1420, 1.02), 'board-tall': () => board(980, 0.64), palakkad, thrissur, 'palakkad-tall': palakkadTall, 'thrissur-tall': thrissurTall, near, distant, race, engine, porch, seat, turf, bed };
 let frame;
 window.set = (name, opts) => { S.loop = opts.loop ?? 6; S.bare = !!opts.crop; const s = all[name](); frame = studio({ ...s, ...opts }); };
 window.shot = (time, type = 'image/png', q = 1) => frame(time).toDataURL(type, q);

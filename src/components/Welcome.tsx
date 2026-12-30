@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
+import { Pointer } from 'lucide-react';
 import { LanguageSwitch } from './LanguageSwitch';
 import { useFitText } from '../lib/useFitText';
 import { showLands, type Joining, type TwoLands } from '../lib/twoLands';
@@ -151,7 +152,11 @@ export function Welcome({ data, lang, onLang, open, onBegin, onOpened }: Props) 
         <span ref={names} className="names">
           <span>{data.groom.name}</span> <i aria-hidden="true">&amp;</i> <span>{data.bride.name}</span>
         </span>
-        <span className="seal-open">{data.buttons.viewInvite}</span>
+        <span className="seal-why">{data.buttons.toOpen}</span>
+        <span className="seal-open">
+          <Pointer aria-hidden="true" />
+          {data.buttons.viewInvite}
+        </span>
       </button>
     </div>
   );

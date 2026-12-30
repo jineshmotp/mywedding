@@ -23,26 +23,61 @@ const DISTANT: Part[] = [
 const FIRE = { left: `${(3450 / 6000) * 100}%`, top: '-30%', width: `${(1280 / 6000) * 100}%`, height: '56%' };
 const POORAM: Part[] = [{ src: 'pooram-moving', box: [3400, 380, 1380, 335] }];
 
-/** Where a drawing sits or stands: its own size, and what lies behind and before it, in the pixels of the drawing. */
-interface Setting {
-  size: [number, number];
+/** What lies behind and before a drawing, in the pixels of the drawing. */
+interface Place {
   behind?: Part;
   before?: Part;
+  /** The stretch that has to be seen, from the left edge of the drawing: where it begins and how wide it is. */
+  room?: [number, number];
+  /** How much of the height of its slot the drawing takes, so that the place shows as well. */
+  share?: number;
+  /** The place ends in plain paper, which goes on below it under the words. */
+  paper?: boolean;
+}
+/** Where a drawing sits or stands. */
+interface Setting extends Place {
+  size: [number, number];
   /** The setting fills the screen, so the landscape steps back. */
   indoors?: boolean;
-  /** On a wide screen: how much of the height the people take, so that the place shows as well. */
-  wide?: number;
+  /** Degrees by which the drawing leans. */
+  lean?: number;
+  /** The middle of the hoop, in the pixels of the drawing. */
+  ring?: number;
+  phone?: Place;
+  wide?: Place;
 }
 const TURF: Part = { src: 'turf', box: [-138, 1322, 1300, 260] };
 const SETTINGS: Record<string, Setting> = {
   couple: { size: [1024, 1536], before: TURF },
   walk: { size: [1024, 1535], before: TURF },
-  jinesh: { size: [924, 1536], before: { src: 'bed', box: [-158, 1164, 1240, 420] } },
-  keerthi: { size: [1024, 1536], behind: { src: 'seat', box: [-440, -900, 1900, 2500] } },
+  // His arm against the board of Ottapalam station.
+  jinesh: {
+    size: [924, 1536],
+    before: { src: 'bed', box: [-158, 1164, 1240, 420] },
+    lean: 3,
+    ring: 560,
+    phone: { behind: { src: 'board-tall', box: [600, 480, 980, 1120] }, room: [70, 1500] },
+    wide: { behind: { src: 'board', box: [600, 480, 1420, 1120] }, room: [40, 1850] },
+  },
+  // On the old wall before the Vadakkunnathan.
+  keerthi: {
+    size: [1024, 1536],
+    indoors: true,
+    phone: { behind: { src: 'seat-tall', box: [-240, -900, 2000, 3500] }, room: [10, 1470], paper: true },
+    wide: { behind: { src: 'seat', box: [-2400, -560, 4200, 2400] } },
+  },
   // The two of them on the steps of the Varikkassery Mana.
-  seated: { size: [1220, 1289], behind: { src: 'porch', box: [-1700, -1350, 3900, 3050] }, indoors: true, wide: 0.72 },
+  seated: {
+    size: [1220, 1289],
+    indoors: true,
+    phone: { behind: { src: 'porch-tall', box: [-540, -2350, 2300, 4500] }, room: [-300, 1820] },
+    wide: { behind: { src: 'porch', box: [-1990, -1350, 5200, 2900] }, share: 0.56 },
+  },
 };
-const settingOf = (scene: Scene): Setting | undefined => SETTINGS[scene.drawing?.split('/').pop() ?? ''];
+const settingOf = (scene: Scene, wide: unknown): Setting | undefined => {
+  const setting = SETTINGS[scene.drawing?.split('/').pop() ?? ''];
+  return setting && { ...setting, ...(wide ? setting.wide : setting.phone) };
+};
 
 /** What stands in the middle of the screen at each scene, on the near strip (6000 wide). */
 const STOPS = [0, 1900, 3140, 3300, 3480, 3680, 4060, 4200, 4720];
@@ -94,6 +129,12 @@ interface Scene {
   print?: boolean;
 }
 
+/** Laid out like the drawing itself: as large as fits, standing on the foot of its slot. */
+const fit = ({ size: [w, h], room = [0, w] }: Setting, slot: { width: number; height: number }) => ({
+  k: Math.min(slot.width / room[1], slot.height / h),
+  middle: room[0] + room[1] / 2,
+});
+
 interface Circle {
   x: number;
   y: number;
@@ -141,13 +182,15 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
   const title = all('.album h2');
   const figures = all('.album figure');
   figures.forEach((figure, i) => {
-    const caption = all('figcaption', figure);
-    add(figure, figure, data.photos.gallery[i].url, i ? caption : [...title, ...caption], {
+    // A picture that fills the screen stands without words; they are still read aloud.
+    const bare = (n: number) => Boolean(data.photos.gallery[n]?.bare);
+    const caption = bare(i) ? [] : all('figcaption', figure);
+    add(figure, figure, data.photos.gallery[i].url, i || bare(i) ? caption : [...title, ...caption], {
       drawing: data.photos.gallery[i].drawing,
       air: AIR.day,
       ground: [0.8, 0.86],
       titled: true,
-      leave: i === figures.length - 1 ? [...title, ...caption] : caption,
+      leave: !bare(i) && (i === figures.length - 1 || bare(i + 1)) ? [...title, ...caption] : caption,
     });
   });
   if (data.photos.engagement.length) {
@@ -287,7 +330,7 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
         return scenes.map(scene => {
           const { slot } = scene;
           const r = slot.getBoundingClientRect();
-          const part = (base.width >= 900 && base.width >= base.height && settingOf(scene)?.wide) || 1;
+          const part = settingOf(scene, base.width >= 900 && base.width >= base.height)?.share ?? 1;
           const radius = getComputedStyle(slot).borderTopLeftRadius;
           return {
             x: r.left - base.left,
@@ -404,21 +447,37 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             pens.set(name, scene.pen);
             scene.pen.el.style.objectFit = 'contain';
             scene.pen.el.style.objectPosition = getComputedStyle(scene.slot).getPropertyValue('--focus') || '50% 100%';
-            const setting = settingOf(scene);
+            const setting = settingOf(scene, wide);
             if (setting) {
-              // Laid out like the drawing itself: as large as fits, standing on the foot of its place.
+              const { k, middle } = fit(setting, places[i]);
               const [wide0, tall0] = setting.size;
-              const k = Math.min(places[i].width / wide0, places[i].height / tall0);
-              const lay = ({ src, box: [x, y, w, h] }: Part) => {
+              const put = (el: HTMLElement, [x, y, w, h]: Part['box']) =>
+                Object.assign(el.style, { left: `${places[i].width / 2 + (x - middle) * k}px`, top: `${places[i].height + (y - tall0) * k}px`, width: `${w * k}px`, height: `${h * k}px` });
+              const lay = ({ src, box: area }: Part) => {
                 const img = new Image();
                 img.src = `./images/${src}.webp`;
                 img.alt = '';
                 img.decode().catch(() => {}); // Ready before the drawing begins.
-                Object.assign(img.style, { left: `${places[i].width / 2 + (x - wide0 / 2) * k}px`, top: `${places[i].height + (y - tall0) * k}px`, width: `${w * k}px`, height: `${h * k}px` });
+                put(img, area);
                 return img;
               };
+              put(scene.pen.el, [0, 0, wide0, tall0]);
+              scene.pen.el.style.transformOrigin = '50% 100%';
+              scene.pen.el.style.rotate = setting.lean ? `${setting.lean}deg` : '';
               const sides: HTMLElement[] = [];
-              if (setting.behind) sides.push(lay(setting.behind));
+              if (setting.behind) {
+                const back = lay(setting.behind);
+                // From afar its edges melt into the landscape; close by they lie outside the screen.
+                if (setting.indoors) back.className = setting.paper ? 'spot-set is-open' : 'spot-set';
+                if (setting.paper) {
+                  const [x, y, w, h] = setting.behind.box;
+                  const paper = document.createElement('div');
+                  paper.className = 'spot-paper';
+                  put(paper, [x, y + h - 2 / k, w, H / k]);
+                  sides.push(paper);
+                }
+                sides.push(back);
+              }
               else {
                 const shadow = document.createElement('div');
                 shadow.className = 'spot-shadow';
@@ -451,9 +510,16 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
           const mapAt = scenes.findIndex(scene => scene.el.id === 'venue');
           const hoopOf = (scene: Scene, i: number): Circle => {
             const { x, y, width, height } = places[i];
-            const middle = x + width / 2;
+            let middle = x + width / 2;
+            const setting = settingOf(scene, wide);
+            if (setting) {
+              const { k, middle: centre } = fit(setting, places[i]);
+              middle += ((setting.ring ?? setting.size[0] / 2) - centre) * k;
+              const r = Math.min(W * (wide ? 0.27 : 0.45), setting.size[1] * k * 0.45);
+              return { x: middle, y: y + height - H * 0.004 - r, r };
+            }
             if (scene.drawing) {
-              const [w0, h0] = settingOf(scene)?.size ?? [data.photos.gallery[i - 3]?.width ?? 2, data.photos.gallery[i - 3]?.height ?? 3];
+              const [w0, h0] = [data.photos.gallery[i - 3]?.width ?? 2, data.photos.gallery[i - 3]?.height ?? 3];
               const tall = Math.min(height, (width * h0) / w0);
               const r = Math.min(W * (wide ? 0.27 : 0.45), tall * 0.45);
               return { x: middle, y: y + height - H * 0.004 - r, r };
@@ -506,6 +572,7 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             ground.style.transform = `translateY(${bank.toFixed(1)}px)`;
 
             const seen = new Set<HTMLElement>();
+            let leaving = 1;
             const show = (n: number) => {
               seen.add(bodies[n]);
               bodies[n].style.visibility = 'visible';
@@ -534,7 +601,10 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
               putHoop(hoopA, clip);
               if (near) {
                 const feet = places[i].y + places[i].height - (banks[i] - far);
-                const side = (wide ? places[i].x + places[i].width / 2 > W / 2 : i % 2 === 0) ? 1 : -1;
+                // A place that fills the screen dissolves as one walks on; people alone are passed by.
+                const inside = settingOf(scenes[i], wide)?.indoors;
+                if (inside) leaving = 1 - part(e, 0.04, 0.34);
+                const side = inside ? 0 : (wide ? places[i].x + places[i].width / 2 > W / 2 : i % 2 === 0) ? 1 : -1;
                 show(i);
                 bodies[i].style.clipPath = 'none';
                 bodies[i].style.zIndex = '2';
@@ -579,7 +649,7 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             }
             bodies.forEach(world => {
               // Parts inside may have been made visible again on the way back, so the strength goes as well.
-              world.style.opacity = seen.has(world) ? '1' : '0';
+              world.style.opacity = !seen.has(world) ? '0' : world === bodies[i] && leaving < 1 ? leaving.toFixed(3) : '1';
               if (!seen.has(world)) world.style.visibility = 'hidden';
             });
 
@@ -665,8 +735,8 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             tl.to(before.leave, { y: -46, opacity: 0, duration: 0.34, stagger: { amount: 0.1 }, ease: 'power1.in' }, at);
             if (before.handOver && i !== mapAt) tl.to(before.handOver, { opacity: 0, duration: 0.08 }, at);
 
-            const inside = Boolean(settingOf(scene)?.indoors);
-            if (inside !== Boolean(settingOf(before)?.indoors)) tl.to(ground, { opacity: inside ? 0 : 1, duration: 0.5 }, at + (inside ? 0.45 : 0.1));
+            const inside = Boolean(settingOf(scene, wide)?.indoors);
+            if (inside !== Boolean(settingOf(before, wide)?.indoors)) tl.to([ground, '.veil'], { opacity: inside ? 0 : 1, duration: 0.5 }, at + (inside ? 0.4 : 0));
 
             tl.to(shade, { opacity: shadeOf(scene.slot), duration: 0.5 }, at + (shadeOf(scene.slot) ? 0.4 : 0));
 

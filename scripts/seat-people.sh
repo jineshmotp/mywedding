@@ -17,13 +17,18 @@ one() {
   magick "$work/$n-map.png" -resize "x4050>" "$work/$n-map.png"; cwebp -quiet -q 60 "$work/$n-map.png" -o "$out/${n}_map.webp"
 }
 one couple '#d6c9ab' '#5a4a3a' & one walk '#d6c9ab' '#5a4a3a' & wait; one keerthi '#d6bfa4' '#1f4a38' & one jinesh '#dccba8' '#5a4a3a' & wait; one seated '#d9b9a2' '#5a3a34'
-# Whole pictures: behind (its name, size and place), the people, in front.
-whole() { local n=$1 s; shift; s=$(identify -format '%wx%h' "$work/$n.png"); magick -size "$s" xc:none "$@" "PNG32:$work/$n-w.png"; cwebp -quiet -q 80 -alpha_q 88 "$work/$n-w.png" -o "$out/${n}_whole.webp"; }
-whole couple "$work/couple.png" -composite "$made/turf.png" -geometry -138+1322 -composite
-whole walk "$work/walk.png" -composite "$made/turf.png" -geometry -138+1322 -composite
-whole jinesh "$work/jinesh.png" -composite "$made/bed.png" -geometry -158+1164 -composite
-whole keerthi \( "$made/seat.png" -resize 1900x \) -geometry -440-900 -composite "$work/keerthi.png" -geometry +0+0 -composite
-whole seated \( "$made/porch.png" -resize 3900x \) -geometry -1700-1350 -composite "$work/seated.png" -geometry +0+0 -composite
-cwebp -quiet -q 82 "$made/porch.png" -o "$out/porch.webp"; cwebp -quiet -q 82 "$made/seat.png" -o "$out/seat.webp"
+# He leans a little towards the board, and his shadow falls on it.
+magick -size 924x1536 xc:none "$work/jinesh.png" -composite -background none -virtual-pixel none -distort SRT '462,1536 1 3' "PNG32:$work/jinesh-l.png"
+for b in board board-tall; do
+  size=$(identify -format '%wx%h' "$made/$b.png"); magick "$work/jinesh-l.png" -alpha extract -crop "$size+576+468" +repage -background black -extent "$size" -blur 0x13 -evaluate multiply 0.62 "$work/s.png"; magick "$made/$b.png" -alpha extract "$work/s.png" -compose multiply -composite "$work/s2.png"
+  magick -size "$size" xc:'#2a1a08' "$work/s2.png" -alpha off -compose CopyOpacity -composite "PNG32:$work/s3.png"; magick "$made/$b.png" "$work/s3.png" -compose over -composite "PNG32:$work/$b.png"; cwebp -quiet -q 84 -alpha_q 90 "$work/$b.png" -o "$out/$b.webp"; done
+# Whole pictures: size, then behind (its name, size and place), the people, in front.
+whole() { local n=$1 s=$2; shift 2; magick -size "$s" xc:none "$@" "PNG32:$work/$n-w.png"; cwebp -quiet -q 80 -alpha_q 88 "$work/$n-w.png" -o "$out/${n}_whole.webp"; }
+whole couple 1024x1536 "$work/couple.png" -composite "$made/turf.png" -geometry -138+1322 -composite
+whole walk 1024x1535 "$work/walk.png" -composite "$made/turf.png" -geometry -138+1322 -composite
+whole jinesh 1330x1536 "$work/board-tall.png" -geometry +560+480 -composite "$work/jinesh-l.png" -geometry -40+0 -composite "$made/bed.png" -geometry -198+1164 -composite
+whole keerthi 1560x1900 \( "$made/seat-tall.png" -resize 2000x \) -geometry -140-600 -composite "$work/keerthi.png" -geometry +100+300 -composite
+whole seated 1820x2200 \( "$made/porch-tall.png" -resize 2300x \) -geometry -240-1550 -composite "$work/seated.png" -geometry +300+800 -composite
+for n in porch porch-tall seat seat-tall; do cwebp -quiet -q 80 "$made/$n.png" -o "$out/$n.webp"; done
 cwebp -quiet -q 78 "$made/turf.png" -o "$out/turf.webp"; cwebp -quiet -q 80 "$made/bed.png" -o "$out/bed.webp"
 rm -r "$work"

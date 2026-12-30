@@ -48,11 +48,11 @@ export function Gallery({ data, lang }: { data: WeddingData; lang: Language }) {
         <h2>{words.gallery}</h2>
         <div className="gallery-row">
           {wedding.map((item, i) => (
-            <figure key={item.url} className={item.drawing ? (item.width > item.height ? 'is-cut is-wide' : 'is-cut') : undefined}>
+            <figure key={item.url} className={[item.drawing && 'is-cut', item.drawing && item.width > item.height && 'is-wide', item.bare && 'is-bare'].filter(Boolean).join(' ') || undefined}>
               <button type="button" onClick={() => open(i)} aria-label={`${words.enlarge}: ${item.caption}`}>
                 <img src={item.url} width={item.width} height={item.height} alt="" loading="lazy" />
               </button>
-              <figcaption>{item.caption}</figcaption>
+              <figcaption className={item.bare ? 'sr-only' : undefined}>{item.caption}</figcaption>
             </figure>
           ))}
         </div>
