@@ -178,19 +178,10 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
       ground: [0.68, 0.86],
     });
   });
-  const title = all('.album h2');
-  const figures = all('.album figure');
-  figures.forEach((figure, i) => {
-    // A picture that fills the screen stands without words; they are still read aloud.
-    const bare = (n: number) => Boolean(data.photos.gallery[n]?.bare);
-    const caption = bare(i) ? [] : all('figcaption', figure);
-    add(figure, figure, data.photos.gallery[i].url, i || bare(i) ? caption : [...title, ...caption], {
-      drawing: data.photos.gallery[i].drawing,
-      air: AIR.day,
-      ground: [0.8, 0.86],
-      titled: true,
-      leave: !bare(i) && (i === figures.length - 1 || bare(i + 1)) ? [...title, ...caption] : caption,
-    });
+  // The pictures of the two stand without words; heading and captions are only read aloud.
+  all('.album figure').forEach((figure, i) => {
+    const { url, drawing } = data.photos.gallery[i];
+    add(figure, figure, url, [], { drawing, air: AIR.day, ground: [0.8, 0.86] });
   });
   if (data.photos.engagement.length) {
     add(one('.engagement'), one('.prints'), data.photos.engagement[0].url, all('.engagement-words > *'), {
@@ -735,7 +726,10 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             if (before.handOver && i !== mapAt) tl.to(before.handOver, { opacity: 0, duration: 0.08 }, at);
 
             const inside = Boolean(settingOf(scene, wide)?.indoors);
-            if (inside !== Boolean(settingOf(before, wide)?.indoors)) tl.to([ground, '.veil'], { opacity: inside ? 0 : 1, duration: 0.5 }, at + (inside ? 0.4 : 0));
+            if (inside !== Boolean(settingOf(before, wide)?.indoors)) tl.to(ground, { opacity: inside ? 0 : 1, duration: 0.5 }, at + (inside ? 0.4 : 0));
+            // The pale light behind words is there only where the landscape shows and there are words.
+            const lit = (s: Scene) => s.arrive.length > 0 && !settingOf(s, wide)?.indoors;
+            if (lit(scene) !== lit(before)) tl.to('.veil', { opacity: lit(scene) ? 1 : 0, duration: 0.5 }, at + (lit(scene) ? 0 : 0.2));
 
             tl.to(shade, { opacity: shadeOf(scene.slot), duration: 0.5 }, at + (shadeOf(scene.slot) ? 0.4 : 0));
 

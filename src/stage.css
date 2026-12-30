@@ -63,7 +63,6 @@
 .is-stage .person { position: relative; padding: 0 var(--edge) max(5svh, env(safe-area-inset-bottom)); }
 
 .is-stage .album { display: flex; flex-direction: column; padding-top: var(--top); }
-.is-stage .album > h2 { padding-bottom: 1.4svh; }
 .is-stage .gallery-row { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); gap: 0; padding: 0 14px 14px; }
 .is-stage .gallery-row figure { grid-area: 1 / 1 !important; border-radius: var(--round); --focus: 50% 20%; }
 .is-stage .gallery-row img { position: absolute; inset: 0; height: 100%; aspect-ratio: auto !important; }
@@ -86,8 +85,6 @@
 .is-stage .date-time { position: relative; width: fit-content; }
 .is-stage .date-time::before { inset: 0 -14px; }
 /* The heading of the pictures stands before the house on a phone. */
-.is-stage .album > h2 { position: relative; isolation: isolate; width: fit-content; }
-.is-stage .album > h2::before { content: ''; position: absolute; z-index: -1; inset: 0 -4px 0 4px; border-radius: 22px; background: rgb(255 250 243 / 0.72); filter: blur(10px); }
 .is-stage .schedule li p:not(.schedule-time) { color: var(--ink, inherit); }
 
 .is-stage .venue { display: flex; flex-direction: column; padding-top: var(--top); }
@@ -100,7 +97,7 @@
 .is-stage .closing > .closing-slot { display: block; flex: 1; min-height: 80px; margin: 0 calc(14px - var(--edge)) 1.6svh; border-radius: var(--round); --focus: 50% 17%; }
 
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  .is-stage :is(.album, .schedule, .venue, .engagement) h2 { font-size: min(3.6rem, 4vw); }
+  .is-stage :is(.schedule, .venue, .engagement) h2 { font-size: min(3.6rem, 4vw); }
   .is-stage .invite { justify-content: center; padding: 96px 0 40px; }
   .is-stage .invite > :not(.invite-slot) { width: 42vw; margin-right: 0; }
   .is-stage .invite h1 { font-size: min(4.3vw, 11svh); }
@@ -128,9 +125,9 @@
   .is-stage .people article + article .person-home { color: var(--text); }
 
   .is-stage .album { flex-direction: row; padding: 0; }
-  .is-stage .album > h2 { flex: none; width: 36vw; align-self: center; padding: 0 2vw 0 var(--edge); }
   .is-stage .gallery-row { padding: 20px 20px 20px 0; }
-  .is-stage .gallery-row .is-bare { position: absolute; inset: 20px; }
+  .is-stage .gallery-row figure { position: absolute; inset: 20px; }
+  .is-stage .gallery-row figure:first-child { inset: 10svh 20px 9svh; }
   .is-stage .engagement { grid-template: minmax(0, 1fr) / 1fr 1fr; padding-top: 0; }
   .is-stage .engagement-words { align-self: center; }
   .is-stage .prints { width: min(32vw, 60svh); }
@@ -181,7 +178,6 @@
   .is-stage .countdown > div { background: rgb(255 250 244 / 0.9); }
   /* Words stay clear of the trees and fireworks behind them. */
   .is-stage :is(.schedule li, .engagement-words p, .venue address, .date .status) { text-shadow: 0 0 6px rgb(255 248 240 / 0.95), 0 0 12px rgb(255 248 240 / 0.9), 0 0 18px rgb(255 248 240 / 0.8); }
-  .is-stage figure.is-cut figcaption { left: 50%; bottom: -6svh; translate: -50% 0; width: max-content; }
   .is-stage .closing > .closing-slot.is-cut { margin-bottom: 6svh; }
   @media (max-height: 640px) { .is-stage .closing > .closing-slot.is-cut { margin-bottom: 4svh; } }
 }
@@ -190,8 +186,6 @@
   .is-stage .date-title { padding-inline-start: 0; }
   .is-stage .people article .portrait.is-cut { inset: max(9svh, var(--top) + 6px) auto 9svh 3vw; width: 46vw; }
   .is-stage .people article + article .portrait.is-cut { inset: max(9svh, var(--top) + 6px) 3vw 9svh auto; }
-  .is-stage .album:has(.is-cut) .gallery-row { padding: 10svh 4vw 9svh 0; }
-  .is-stage figure.is-cut figcaption { left: 50%; bottom: -6svh; translate: -50% 0; width: max-content; }
   .is-stage .closing > .closing-slot.is-cut { inset: 12svh 3vw 9svh auto; width: 46vw; }
   .is-stage .invite-slot.is-cut ~ .cue { right: 40px; }
 }

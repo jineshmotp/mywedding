@@ -41,8 +41,6 @@ export interface Photo {
   caption: string;
   width: number;
   height: number;
-  /** The picture speaks for itself: its caption is only read aloud. */
-  bare?: boolean;
 }
 
 export interface WeddingData {
@@ -156,7 +154,7 @@ export const weddingContent: Record<Language, WeddingData> = {
       brideDrawing: './images/keerthi',
       gallery: [
         { url: './images/walk_whole.webp', drawing: './images/walk', caption: 'കൈകോർത്ത് ഒരുമിച്ച്', width: 1024, height: 1535 },
-        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'വരിക്കാശ്ശേരി മനയുടെ പടിയിൽ', width: 1820, height: 2200, bare: true },
+        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'വരിക്കാശ്ശേരി മനയുടെ പടിയിൽ', width: 1820, height: 2200 },
       ],
       engagement: [
         { url: './images/ring_1.webp', caption: 'ഞങ്ങളുടെ മോതിരങ്ങൾ', width: 800, height: 1200 },
@@ -224,7 +222,7 @@ export const weddingContent: Record<Language, WeddingData> = {
       brideDrawing: './images/keerthi',
       gallery: [
         { url: './images/walk_whole.webp', drawing: './images/walk', caption: 'Hand in hand', width: 1024, height: 1535 },
-        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'On the steps of Varikkassery Mana', width: 1820, height: 2200, bare: true },
+        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'On the steps of Varikkassery Mana', width: 1820, height: 2200 },
       ],
       engagement: [
         { url: './images/ring_1.webp', caption: 'Our rings', width: 800, height: 1200 },

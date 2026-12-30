@@ -106,7 +106,6 @@ article + article .person h2 { color: var(--accent); }
 
 /* ---------- photographs ---------- */
 .gallery { padding-top: 30px; }
-.album > h2 { padding: 0 var(--edge) 18px; }
 .gallery-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px; }
 .gallery-row figure { position: relative; }
 .gallery-row figure:nth-child(3n + 1) { grid-column: 1 / 3; }
@@ -114,7 +113,6 @@ article + article .person h2 { color: var(--accent); }
 .gallery-row img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 1; }
 .gallery-row figure:nth-child(3n + 1) img { aspect-ratio: 4 / 5; }
 .gallery-row .sr-only { left: 0; top: 0; margin: 0; }
-.gallery-row figcaption:not(.sr-only) { position: absolute; left: 14px; bottom: 14px; max-width: calc(100% - 28px); padding: 6px 16px; border-radius: 99px; font-size: 0.88rem; line-height: 1.45; background: rgb(255 255 255 / 0.86); pointer-events: none; }
 .engagement { display: grid; gap: 40px; padding: 64px var(--edge) 100px; }
 .prints { width: min(70vw, 340px); aspect-ratio: 4 / 5; margin: 0 auto; cursor: grab; }
 .engagement-words { display: grid; justify-items: start; gap: 6px; }
