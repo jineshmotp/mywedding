@@ -107,13 +107,13 @@ export const weddingContent: Record<Language, WeddingData> = {
       name: "ജിനേഷ്",
       sub: "വരൻ",
       parents: "[അച്ഛന്റെയും അമ്മയുടെയും പേര്]",
-      residence: "[സ്ഥലം]",
+      residence: "ഒറ്റപ്പാലം, പാലക്കാട്",
     },
     bride: {
       name: "കീർത്തി",
       sub: "വധു",
       parents: "[അച്ഛന്റെയും അമ്മയുടെയും പേര്]",
-      residence: "[സ്ഥലം]",
+      residence: "കൊടുങ്ങല്ലൂർ, തൃശ്ശൂർ",
     },
     venue: {
       name: "കല്യാണ മണ്ഡപം",
@@ -144,14 +144,14 @@ export const weddingContent: Record<Language, WeddingData> = {
       share: "പങ്കുവെക്കുക",
     },
     photos: {
-      hero: { url: './images/couple_drawn.webp', drawing: './images/couple', caption: 'ജിനേഷും കീർത്തിയും', width: 1024, height: 1536 },
-      groom: './images/jinesh_drawn.webp',
-      bride: './images/keerthi_drawn.webp',
+      hero: { url: './images/couple_whole.webp', drawing: './images/couple', caption: 'ജിനേഷും കീർത്തിയും', width: 1024, height: 1536 },
+      groom: './images/jinesh_whole.webp',
+      bride: './images/keerthi_whole.webp',
       groomDrawing: './images/jinesh',
       brideDrawing: './images/keerthi',
       gallery: [
-        { url: './images/walk_drawn.webp', drawing: './images/walk', caption: 'കൈകോർത്ത് ഒരുമിച്ച്', width: 1024, height: 1535 },
-        { url: './images/seated_drawn.webp', drawing: './images/seated', caption: 'ഒരു തറവാടിന്റെ പടിയിൽ', width: 1220, height: 1289 },
+        { url: './images/walk_whole.webp', drawing: './images/walk', caption: 'കൈകോർത്ത് ഒരുമിച്ച്', width: 1024, height: 1535 },
+        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'വരിക്കാശ്ശേരി മനയുടെ പടിയിൽ', width: 1220, height: 1289 },
       ],
       engagement: [
         { url: './images/ring_1.webp', caption: 'ഞങ്ങളുടെ മോതിരങ്ങൾ', width: 800, height: 1200 },
@@ -174,13 +174,13 @@ export const weddingContent: Record<Language, WeddingData> = {
       name: "Jinesh",
       sub: "The Groom",
       parents: "[Parents’ names]",
-      residence: "[Place]",
+      residence: "Ottapalam, Palakkad",
     },
     bride: {
       name: "Keerthi",
       sub: "The Bride",
       parents: "[Parents’ names]",
-      residence: "[Place]",
+      residence: "Kodungallur, Thrissur",
     },
     venue: {
       name: "Kalyana Mandapam",
@@ -211,14 +211,14 @@ export const weddingContent: Record<Language, WeddingData> = {
       share: "Share Invitation",
     },
     photos: {
-      hero: { url: './images/couple_drawn.webp', drawing: './images/couple', caption: 'Jinesh and Keerthi', width: 1024, height: 1536 },
-      groom: './images/jinesh_drawn.webp',
-      bride: './images/keerthi_drawn.webp',
+      hero: { url: './images/couple_whole.webp', drawing: './images/couple', caption: 'Jinesh and Keerthi', width: 1024, height: 1536 },
+      groom: './images/jinesh_whole.webp',
+      bride: './images/keerthi_whole.webp',
       groomDrawing: './images/jinesh',
       brideDrawing: './images/keerthi',
       gallery: [
-        { url: './images/walk_drawn.webp', drawing: './images/walk', caption: 'Hand in hand', width: 1024, height: 1535 },
-        { url: './images/seated_drawn.webp', drawing: './images/seated', caption: 'On the steps of the old house', width: 1220, height: 1289 },
+        { url: './images/walk_whole.webp', drawing: './images/walk', caption: 'Hand in hand', width: 1024, height: 1535 },
+        { url: './images/seated_whole.webp', drawing: './images/seated', caption: 'On the steps of Varikkassery Mana', width: 1220, height: 1289 },
       ],
       engagement: [
         { url: './images/ring_1.webp', caption: 'Our rings', width: 800, height: 1200 },

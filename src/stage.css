@@ -23,6 +23,8 @@
 .world > div { transform-origin: 0 0; will-change: transform; }
 .spot { position: absolute; }
 .spot > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.spot > img { position: absolute; max-width: none; }
+.spot-shadow { position: absolute; left: 50%; bottom: 0; translate: -50% 42%; background: radial-gradient(closest-side, rgb(38 34 14 / 0.5), rgb(38 34 14 / 0.3) 55%, rgb(38 34 14 / 0)); }
 /* A nudge to begin scrolling; it leaves with the first scene. */
 .is-stage .cue { position: absolute; z-index: 2; right: 26px; bottom: 26px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; color: var(--paper); background: var(--accent); pointer-events: none; }
 .cue svg { animation: cue 1.6s ease-in-out infinite; }
@@ -73,8 +75,17 @@
 .is-stage .schedule { display: flex; flex-direction: column; padding: var(--top) var(--edge) 3svh; }
 .is-stage .schedule-list { flex: 1; min-height: 0; margin-top: 1svh; }
 .is-stage .schedule ol { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; }
-.is-stage .schedule li { padding-block: 0.6svh; }
+.is-stage .schedule li { width: fit-content; padding-block: 0.6svh; }
 .is-stage .schedule h3 { font-size: min(1.3rem, 3.2svh); }
+/* Paper behind the hours, for the fireworks and the trees pass there. */
+.is-stage :is(.schedule li, .date-time) { isolation: isolate; }
+.is-stage :is(.schedule li, .date-time)::before { content: ''; position: absolute; z-index: -1; inset: -2px -6px -2px 42px; border-radius: 22px; background: rgb(255 250 243 / 0.78); filter: blur(9px); }
+.is-stage .date-time { position: relative; width: fit-content; }
+.is-stage .date-time::before { inset: 0 -14px; }
+/* The heading of the pictures stands before the house on a phone. */
+.is-stage .album > h2 { position: relative; isolation: isolate; width: fit-content; }
+.is-stage .album > h2::before { content: ''; position: absolute; z-index: -1; inset: 0 -4px 0 4px; border-radius: 22px; background: rgb(255 250 243 / 0.72); filter: blur(10px); }
+.is-stage .schedule li p:not(.schedule-time) { color: var(--ink, inherit); }
 
 .is-stage .venue { display: flex; flex-direction: column; padding-top: var(--top); }
 .is-stage .venue-words { padding-bottom: 2.2svh; }
@@ -127,6 +138,8 @@
 
   .is-stage .closing { justify-content: center; }
   .is-stage .closing > * { width: 42vw; }
+  /* The elephants pass behind the last line, so it stands on paper like the numbers above it. */
+  .is-stage .closing > .farewell { width: fit-content; max-width: 42vw; margin-left: -4px; padding: 9px 20px 6px; border-radius: 99px; color: var(--text); background: rgb(255 250 243 / 0.92); }
   .is-stage .closing > .closing-slot { position: absolute; margin: 0; inset: 20px 20px 20px auto; width: calc(50vw - 40px); border-radius: var(--round); }
 }
 
@@ -170,10 +183,20 @@
 
 /* ---------- the country behind it: one long drawing that passes by as the page is scrolled ---------- */
 .is-stage .land { --tall: 62svh; display: block; position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
-.land img { position: absolute; left: 0; max-width: none; will-change: transform; }
+.strip { position: absolute; left: 0; will-change: transform; }
+.strip img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; }
+.fire { position: absolute; opacity: 0.85; }
+/* The train goes by on the rails of Ottapalam, behind the oxen, and comes again. */
+.line { position: absolute; left: 0; top: 56.6%; width: 51%; height: 15%; overflow: hidden; -webkit-mask: linear-gradient(90deg, #000 88%, transparent 93%); mask: linear-gradient(90deg, #000 88%, transparent 93%); }
+.strip .train { width: 43.46%; height: 100%; animation: pass 26s linear infinite; }
+/* The farmer and his oxen run by in front of it, from left to right, again and again. */
+.line.is-mud { top: 48%; height: 27%; }
+.strip .runners { width: 16.99%; height: 100%; animation: run 11.5s linear infinite; }
+@keyframes run { from { transform: translateX(-101%); } to { transform: translateX(560%); } }
+@keyframes pass { from { transform: translateX(-101%); } to { transform: translateX(232%); } }
 /* The bank of the river lies on the line that .land stands on. */
-.land-near { width: auto; height: var(--tall); top: calc(var(--tall) * -0.7); }
-.land-far { width: auto; height: calc(var(--tall) * 0.74); top: calc(var(--tall) * -0.59); }
+.land-near { width: calc(var(--tall) * 6); height: var(--tall); top: calc(var(--tall) * -0.7); }
+.land-far { width: calc(var(--tall) * 4.44); height: calc(var(--tall) * 0.74); top: calc(var(--tall) * -0.59); }
 /* The water thins into plain paper under the words. */
 .land::after { content: ''; position: absolute; inset: 1.4svh 0 auto; height: 100svh; background: linear-gradient(rgb(255 250 243 / 0), rgb(255 250 243 / 0.84) 9svh); }
 .is-stage .garland { display: block; position: absolute; z-index: 0; top: 0; left: -14px; width: min(33vw, 170px); height: auto; max-width: none; transform-origin: 50% 0; pointer-events: none; }
@@ -211,3 +234,4 @@
 .invitation:not(.is-stage) .date::before { background-position-x: 74%; }
 .invitation:not(.is-stage) .closing::before { background-position-x: 95%; }
 .invitation:not(.is-stage) .gallery-row { max-width: 860px; margin-inline: auto; }
+.invitation:not(.is-stage) .is-cut img { border-radius: 18px; }

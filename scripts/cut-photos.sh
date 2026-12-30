@@ -1,6 +1,6 @@
 #!/bin/sh
 # Makes the pictures of the invitation from the couple's own photographs and watercolours: people without their background,
-# drawn in pencil and watercolour, engagement prints, and the cloth of the opening curtain. All of it happens on this Mac
+# drawn in pencil and watercolour, engagement prints, and the lace of the opening curtain. All of it happens on this Mac
 # (Apple Vision); the photographs themselves are only read. Needs swiftc, ImageMagick, cwebp and playwright-core.
 #   scripts/cut-photos.sh [folder with the photographs]
 set -e
@@ -57,21 +57,10 @@ for n in couple walk keerthi seated jinesh; do
 done
 wait
 
-# The curtain: his shirt and her skirt, with their own light and shade evened out, and the border of her saree.
-# photograph, crop, colour, name
-cloth() {
-  magick "$from/$1" -auto-orient -crop "$2" +repage -colorspace gray -resize 512x512! "$work/w.png"
-  magick "$work/w.png" -blur 0x24 "$work/wb.png"
-  magick "$work/w.png" "$work/wb.png" -compose Mathematics -define compose:args=0,-1.6,1.6,0.5 -composite "$work/weave.png"
-  magick "$work/weave.png" \( +clone -flop \) +append \( +clone -flip \) -append -resize 512x512! "$work/weave.png"
-  magick -size 512x512 "xc:$3" "$work/weave.png" -compose Overlay -composite -strip "$work/$4.png"
-  cwebp -quiet -q 80 "$work/$4.png" -o "$out/$4.webp"
-}
-cloth IMG_6911.JPG 270x270+1425+3060 "#5b1a47" cloth_his
-cloth IMG_6918.JPG 230x230+2615+4840 "#0f4a40" cloth_hers
 # Four repeats of the border, turned upright; the points of the lace are cut free of the cloth behind them.
 magick "$from/IMG_6918.JPG" -auto-orient -crop 560x1000+1980+4500 +repage -background none -rotate -20 +repage -resize 1000x -crop 162x468+386+238 +repage "$work/lace.png"
 magick -size 162x468 xc:black -fill white -draw "polygon 160,-9 9,-9 4,0 42,60 7,117 44,175 8,232 40,292 4,352 36,410 4,468 9,477 160,477" -blur 0x0.8 "$work/lace-m.png"
 magick "$work/lace.png" -modulate 190,120 -sigmoidal-contrast 3x40% -fill "#ffcf7a" -colorize 16 "$work/lace-m.png" -alpha off -compose CopyOpacity -composite "$work/lace-c.png"
 cwebp -quiet -q 84 "$work/lace-c.png" -o "$out/lace.webp"
+# Palakkad and Thrissur, on the curtain and behind the pages, are made by scripts/places3d/make.sh.
 rm -r "$work"

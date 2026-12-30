@@ -8,6 +8,8 @@ export interface Pen {
   to: (p: number, seconds?: number) => void;
   /** Shows this state at once. */
   now: (p: number) => void;
+  /** What belongs to the drawing, such as the steps it sits on: it comes and goes together with it. */
+  follow: (parts: HTMLElement[]) => void;
   drop: () => void;
 }
 
@@ -72,7 +74,10 @@ export function makePen(parts: string, whole: string): Pen {
   let target = 0;
   let pace = DRAW;
 
+  let company: HTMLElement[] = [];
   const paint = () => {
+    const there = render ? Math.min(1, shown * 1.8) : 0;
+    company.forEach(part => (part.style.opacity = there.toFixed(3)));
     el.style.visibility = shown > 0.004 && render ? '' : 'hidden';
     if (shown > 0.004) render?.(shown);
   };
@@ -175,6 +180,10 @@ export function makePen(parts: string, whole: string): Pen {
     now: p => {
       target = shown = p;
       if (p > 0) load();
+      paint();
+    },
+    follow: parts => {
+      company = parts;
       paint();
     },
     drop: () => {

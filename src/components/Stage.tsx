@@ -4,8 +4,59 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { makePen, type Pen } from '../lib/pen';
 import type { WeddingData } from '../data/weddingContent';
+import { Fireworks } from './Fireworks';
 
 gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * Parts of the landscape that move by themselves, each laid exactly over its own place in the strip: x, y, width,
+ * height. The landscape is there only on the stage, so with reduced motion none of them is loaded.
+ */
+interface Part {
+  src: string;
+  box: [number, number, number, number];
+}
+const DISTANT: Part[] = [
+  { src: 'dam-moving', box: [860, 150, 300, 190] },
+  { src: 'falls-moving', box: [1780, 60, 490, 285] },
+];
+const FIRE = { left: `${(3450 / 6000) * 100}%`, top: '-30%', width: `${(1280 / 6000) * 100}%`, height: '56%' };
+const POORAM: Part[] = [{ src: 'pooram-moving', box: [3400, 380, 1380, 335] }];
+
+/** Where a drawing sits or stands: its own size, and what lies behind and before it, in the pixels of the drawing. */
+interface Setting {
+  size: [number, number];
+  behind?: Part;
+  before?: Part;
+  /** The setting fills the screen, so the landscape steps back. */
+  indoors?: boolean;
+  /** On a wide screen: how much of the height the people take, so that the place shows as well. */
+  wide?: number;
+}
+const TURF: Part = { src: 'turf', box: [-138, 1322, 1300, 260] };
+const SETTINGS: Record<string, Setting> = {
+  couple: { size: [1024, 1536], before: TURF },
+  walk: { size: [1024, 1535], before: TURF },
+  jinesh: { size: [924, 1536], before: { src: 'bed', box: [-158, 1164, 1240, 420] } },
+  keerthi: { size: [1024, 1536], behind: { src: 'seat', box: [-440, -900, 1900, 2500] } },
+  // The two of them on the steps of the Varikkassery Mana.
+  seated: { size: [1220, 1289], behind: { src: 'porch', box: [-1700, -1350, 3900, 3050] }, indoors: true, wide: 0.72 },
+};
+const settingOf = (scene: Scene): Setting | undefined => SETTINGS[scene.drawing?.split('/').pop() ?? ''];
+
+/** What stands in the middle of the screen at each scene, on the near strip (6000 wide). */
+const STOPS = [0, 1900, 3140, 3300, 3480, 3680, 4060, 4200, 4720];
+
+function Moving({ src, box: [x, y, w, h], of, by }: Part & { of: number; by: number }) {
+  return (
+    <img
+      src={`./images/${src}.webp`}
+      alt=""
+      loading="lazy"
+      style={{ left: `${(x / of) * 100}%`, top: `${(y / by) * 100}%`, width: `${(w / of) * 100}%`, height: `${(h / by) * 100}%` }}
+    />
+  );
+}
 
 /** Time a scene rests, and time it takes to become the next one. */
 const REST = 0.42;
@@ -144,7 +195,7 @@ interface Props {
   data: WeddingData;
   lang: string;
   open: boolean;
-  /** The curtain has begun to part: the first drawing may start. */
+  /** The two pictures have become one: the first drawing may start. */
   begun: boolean;
   /** Told whether the page is a stage, and when the map is about to be needed. */
   onStaged: (staged: boolean) => void;
@@ -233,14 +284,16 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
 
       const measure = () => {
         const base = box.getBoundingClientRect();
-        return scenes.map(({ slot }) => {
+        return scenes.map(scene => {
+          const { slot } = scene;
           const r = slot.getBoundingClientRect();
+          const part = (base.width >= 900 && base.width >= base.height && settingOf(scene)?.wide) || 1;
           const radius = getComputedStyle(slot).borderTopLeftRadius;
           return {
             x: r.left - base.left,
-            y: r.top - base.top,
+            y: r.top - base.top + r.height * (1 - part),
             width: r.width,
-            height: r.height,
+            height: r.height * part,
             borderRadius: radius.endsWith('%') ? (parseFloat(radius) / 100) * r.width : parseFloat(radius) || 0,
           };
         });
@@ -347,11 +400,39 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             spot.className = 'spot';
             Object.assign(spot.style, { left: `${places[i].x}px`, top: `${places[i].y}px`, width: `${places[i].width}px`, height: `${places[i].height}px` });
             const name = `${i} ${scene.fill}`;
-            scene.pen = pens.get(name) ?? makePen(scene.drawing, scene.fill);
+            scene.pen = pens.get(name) ?? makePen(scene.drawing, `${scene.drawing}_drawn.webp`);
             pens.set(name, scene.pen);
             scene.pen.el.style.objectFit = 'contain';
             scene.pen.el.style.objectPosition = getComputedStyle(scene.slot).getPropertyValue('--focus') || '50% 100%';
-            spot.append(scene.pen.el);
+            const setting = settingOf(scene);
+            if (setting) {
+              // Laid out like the drawing itself: as large as fits, standing on the foot of its place.
+              const [wide0, tall0] = setting.size;
+              const k = Math.min(places[i].width / wide0, places[i].height / tall0);
+              const lay = ({ src, box: [x, y, w, h] }: Part) => {
+                const img = new Image();
+                img.src = `./images/${src}.webp`;
+                img.alt = '';
+                img.decode().catch(() => {}); // Ready before the drawing begins.
+                Object.assign(img.style, { left: `${places[i].width / 2 + (x - wide0 / 2) * k}px`, top: `${places[i].height + (y - tall0) * k}px`, width: `${w * k}px`, height: `${h * k}px` });
+                return img;
+              };
+              const sides: HTMLElement[] = [];
+              if (setting.behind) sides.push(lay(setting.behind));
+              else {
+                const shadow = document.createElement('div');
+                shadow.className = 'spot-shadow';
+                Object.assign(shadow.style, { width: `${wide0 * k * 1.1}px`, height: `${tall0 * k * 0.07}px` });
+                sides.push(shadow);
+              }
+              spot.append(...sides, scene.pen.el);
+              if (setting.before) {
+                const front = lay(setting.before);
+                sides.push(front);
+                spot.append(front);
+              }
+              scene.pen.follow(sides);
+            } else spot.append(scene.pen.el);
             body.append(spot);
             world.append(body);
             stand.append(world);
@@ -367,14 +448,13 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
           });
 
           /** Where the hoop stands in each scene. */
-          const shapes = [data.photos.hero, { width: 924, height: 1536 }, { width: 1024, height: 1536 }];
           const mapAt = scenes.findIndex(scene => scene.el.id === 'venue');
           const hoopOf = (scene: Scene, i: number): Circle => {
             const { x, y, width, height } = places[i];
             const middle = x + width / 2;
             if (scene.drawing) {
-              const size = shapes[i] ?? (i === scenes.length - 1 ? data.photos.hero : data.photos.gallery[i - 3]);
-              const tall = Math.min(height, (width * size.height) / size.width);
+              const [w0, h0] = settingOf(scene)?.size ?? [data.photos.gallery[i - 3]?.width ?? 2, data.photos.gallery[i - 3]?.height ?? 3];
+              const tall = Math.min(height, (width * h0) / w0);
               const r = Math.min(W * (wide ? 0.27 : 0.45), tall * 0.45);
               return { x: middle, y: y + height - H * 0.004 - r, r };
             }
@@ -556,9 +636,21 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
           }
 
           // One landscape passes behind the whole invitation, the hills more slowly than the river bank.
+          // His scene stands in Palakkad, hers in Thrissur, and the pooram comes with the day itself.
           const far = ground.querySelector<HTMLElement>('.land-far')!;
           const near = ground.querySelector<HTMLElement>('.land-near')!;
-          [far, near].forEach(strip => tl.fromTo(strip, { x: 0 }, { x: box.clientWidth - strip.offsetWidth, duration: total }, 0));
+          const reach = box.clientWidth - near.offsetWidth;
+          const passed = STOPS.map(at => gsap.utils.clamp(0, 1, (box.clientWidth / 2 - (at / 6000) * near.offsetWidth) / reach));
+          [far, near].forEach(strip => {
+            const all = box.clientWidth - strip.offsetWidth;
+            tl.set(strip, { x: 0 }, 0);
+            let from = 0;
+            [...passed, 1].forEach((part, i) => {
+              const to = i < passed.length ? Math.min(total, i * (REST + CHANGE) + REST / 2) : total;
+              if (to > from) tl.to(strip, { x: all * part, duration: to - from }, from);
+              from = Math.max(from, to);
+            });
+          });
           const covered: HTMLElement[] = [];
 
           tl.fromTo('.progress', { scaleX: 0 }, { scaleX: 1, duration: total }, 0);
@@ -572,6 +664,9 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
             // Words go up and away; the next ones rise into the same space.
             tl.to(before.leave, { y: -46, opacity: 0, duration: 0.34, stagger: { amount: 0.1 }, ease: 'power1.in' }, at);
             if (before.handOver && i !== mapAt) tl.to(before.handOver, { opacity: 0, duration: 0.08 }, at);
+
+            const inside = Boolean(settingOf(scene)?.indoors);
+            if (inside !== Boolean(settingOf(before)?.indoors)) tl.to(ground, { opacity: inside ? 0 : 1, duration: 0.5 }, at + (inside ? 0.45 : 0.1));
 
             tl.to(shade, { opacity: shadeOf(scene.slot), duration: 0.5 }, at + (shadeOf(scene.slot) ? 0.4 : 0));
 
@@ -697,8 +792,21 @@ export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, chil
       <div ref={stage} className="stage">
         <div ref={air} className="air" aria-hidden="true" />
         <div ref={land} className="land" aria-hidden="true">
-          <img className="land-far" src="./images/far.webp" width={3000} height={500} alt="" />
-          <img className="land-near" src="./images/near.webp" width={6000} height={1000} alt="" />
+          <div className="strip land-far">
+            <img src="./images/far.webp" width={3000} height={500} alt="" />
+            {DISTANT.map(part => <Moving key={part.src} of={3000} by={500} {...part} />)}
+          </div>
+          <div className="strip land-near">
+            <Fireworks className="fire" style={FIRE} />
+            <img src="./images/near.webp" width={6000} height={1000} alt="" />
+            {POORAM.map(part => <Moving key={part.src} of={6000} by={1000} {...part} />)}
+            <div className="line">
+              <img className="train" src="./images/train.webp" width={1330} height={150} alt="" loading="lazy" />
+            </div>
+            <div className="line is-mud">
+              <img className="runners" src="./images/race-moving.webp" width={520} height={270} alt="" loading="lazy" />
+            </div>
+          </div>
         </div>
         <div className="veil" aria-hidden="true" />
         <img className="garland is-left" src="./images/garland.webp" width={620} height={900} alt="" />
