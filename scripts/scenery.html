@@ -1,0 +1,251 @@
+<!doctype html><meta charset="utf-8"><body><script>
+// The country behind the invitation, from the fields of Palakkad down the Bharathapuzha to a pooram in Thrissur, drawn by code in pencil and watercolour. scripts/scenery.mjs saves it.
+let seed = 7;
+const R = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const rnd = (a, b) => a + (b - a) * R();
+const INK = '#4a2c40';
+function sheet(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.lineCap = x.lineJoin = 'round'; return x; }
+// A line by hand: it wavers and presses unevenly.
+function ink(c, pts, w = 2, a = 0.7, col = INK) {
+  c.strokeStyle = col;
+  for (let pass = 0; pass < 2; pass++) {
+    const o = pass ? 0.9 : 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+      c.globalAlpha = a * (pass ? 0.35 : 1) * rnd(0.65, 1); c.lineWidth = w * rnd(0.65, 1.15);
+      c.beginPath(); c.moveTo(x0 + rnd(-o, o), y0 + rnd(-o, o)); c.lineTo(x1 + rnd(-o, o), y1 + rnd(-o, o)); c.stroke();
+    }
+  }
+  c.globalAlpha = 1;
+}
+const curve = (a, b, d, n = 16) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * a[0] + 2 * u * t * b[0] + t * t * d[0], u * u * a[1] + 2 * u * t * b[1] + t * t * d[1]]; });
+const line = (a, b, n) => curve(a, [(a[0] + b[0]) / 2 + rnd(-1.5, 1.5), (a[1] + b[1]) / 2 + rnd(-1.5, 1.5)], b, n || Math.max(2, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 24)));
+// A wash: the same shape laid down a few times, each a little different, darker where it dries.
+function wash(c, pts, col, a = 0.5, loose = 5) {
+  c.fillStyle = col; c.strokeStyle = col;
+  for (let k = 0; k < 4; k++) {
+    c.globalAlpha = a * 0.34; c.beginPath();
+    pts.forEach(([x, y], i) => { const X = x + rnd(-loose, loose), Y = y + rnd(-loose, loose); i ? c.lineTo(X, Y) : c.moveTo(X, Y); });
+    c.closePath(); c.fill();
+  }
+  c.globalAlpha = a * 0.3; c.lineWidth = 1.6; c.stroke(); c.globalAlpha = 1;
+}
+function blob(c, x, y, rx, ry, col, a, n = 14) { wash(c, Array.from({ length: n }, (_, i) => { const t = (i / n) * 6.283, q = rnd(0.8, 1.15); return [x + Math.cos(t) * rx * q, y + Math.sin(t) * ry * q]; }), col, a, rx * 0.06); }
+function frond(c, x, y, ang, len, s, cols, strong) {
+  const drop = len * rnd(0.35, 0.6), ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len + drop;
+  const spine = curve([x, y], [x + Math.cos(ang) * len * 0.62, y + Math.sin(ang) * len * 0.75 - len * 0.1], [ex, ey], 22);
+  for (let i = 2; i < spine.length; i++) {
+    const [px, py] = spine[i], [qx, qy] = spine[i - 1], t = i / spine.length, d = Math.atan2(py - qy, px - qx);
+    const l = len * 0.34 * Math.sin(Math.PI * Math.min(1, t * 0.86 + 0.14)) + 5 * s;
+    for (const side of [-1, 1]) for (const f of [0, 0.5]) {
+      const bx = qx + (px - qx) * f, by = qy + (py - qy) * f, u = d + side * rnd(0.55, 0.95), g = l * rnd(0.8, 1.1);
+      const tx = bx + Math.cos(u) * g, ty = by + Math.sin(u) * g + g * 0.38;
+      c.globalAlpha = rnd(0.35, 0.72) * strong; c.fillStyle = cols[Math.floor(R() * cols.length)];
+      const nx = -Math.sin(u) * 2.6 * s, ny = Math.cos(u) * 2.6 * s;
+      c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo((bx + tx) / 2 + nx, (by + ty) / 2 + ny - g * 0.1, tx, ty); c.quadraticCurveTo((bx + tx) / 2 - nx, (by + ty) / 2 - ny - g * 0.1, bx, by); c.fill();
+      if (R() < 0.42 * strong) { c.globalAlpha = 0.4 * strong; c.strokeStyle = INK; c.lineWidth = 0.9 * s; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo((bx + tx) / 2, (by + ty) / 2 - g * 0.1, tx, ty); c.stroke(); }
+    }
+  }
+  c.globalAlpha = 1; ink(c, spine, 1.7 * s, 0.6 * strong);
+}
+const LEAF = ['#2f7a62', '#4b9270', '#79ab73', '#256355', '#a3bd75'];
+function palm(c, x, base, h, lean, s = 1, strong = 1, cols = LEAF) {
+  h = Math.min(h, (base - 14) / 1.36); // the crown stays on the sheet
+  const top = [x + lean, base - h], tr = curve([x, base], [x + lean * 0.15, base - h * 0.55], top, 26), w = 9 * s;
+  const L = tr.map(([a, b], i) => [a - w * (1.25 - i / 40), b]), Q = tr.map(([a, b], i) => [a + w * (1.25 - i / 40), b]);
+  wash(c, [...L, ...Q.slice().reverse()], '#b08b78', 0.75 * strong, 1); wash(c, [...tr, ...Q.slice().reverse()], '#7a5560', 0.5 * strong, 1);
+  ink(c, L, 1.7 * s, 0.7 * strong); ink(c, Q, 2 * s, 0.75 * strong);
+  for (let i = 1; i < 26; i++) ink(c, [L[i], [tr[i][0], tr[i][1] + 3 * s], Q[i]], 1 * s, 0.4 * strong);
+  const n = 15, len = h * 0.36 * rnd(0.95, 1.1);
+  const order = Array.from({ length: n }, (_, i) => -Math.PI * 1.13 + (i / (n - 1)) * Math.PI * 1.26);
+  order.sort((a, b) => Math.sin(b) - Math.sin(a)).reverse();
+  order.forEach(a => frond(c, top[0], top[1], a + rnd(-0.08, 0.08), len * rnd(0.82, 1.1), s, cols, strong));
+  for (let i = 0; i < 5; i++) { const a = top[0] + rnd(-15, 15) * s, b = top[1] + rnd(6, 24) * s; blob(c, a, b, 8 * s, 9 * s, '#c98a3f', 0.8 * strong); }
+}
+function banana(c, x, base, s = 1) {
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI * (0.12 + 0.76 * (i / 7)), l = rnd(120, 175) * s, m = [x + Math.cos(a) * l * 0.6, base - 45 * s + Math.sin(a) * l * 0.95], e = [x + Math.cos(a) * l * 1.1, base - 50 * s + Math.sin(a) * l * 0.6];
+    const sp = curve([x, base - 25 * s], m, e, 18), up = [], dn = [];
+    sp.forEach(([p, q], k) => { const w = Math.sin(Math.PI * Math.max(0, (k - 3) / 15)) * 20 * s; up.push([p, q - w]); dn.push([p + 2, q + w * 0.9]); });
+    wash(c, [...sp, ...up.slice().reverse()], '#8dbb74', 0.8, 1.5); wash(c, [...sp, ...dn.slice().reverse()], '#3c8a68', 0.8, 1.5);
+    ink(c, sp, 1.6 * s, 0.6); ink(c, up, 1.1 * s, 0.45); ink(c, dn, 1.1 * s, 0.45);
+    for (let k = 5; k < 18; k += 2) { ink(c, [sp[k], up[k]], 0.7 * s, 0.3); ink(c, [sp[k], dn[k]], 0.7 * s, 0.3); }
+  }
+}
+function bush(c, x, y, w, h, cols = LEAF) { for (let i = 0; i < w / 14; i++) { const a = x + rnd(0, w), q = Math.sin(((a - x) / w) * Math.PI); blob(c, a, y - rnd(0, h) * q, rnd(14, 28), rnd(9, 18), cols[Math.floor(R() * cols.length)], rnd(0.35, 0.65), 9); }
+  for (let i = 0; i < w / 9; i++) { const a = x + rnd(0, w), b = y - rnd(0, h) * Math.sin(((a - x) / w) * Math.PI); ink(c, curve([a, b], [a + rnd(-5, 5), b - 9], [a + rnd(-12, 12), b - 13], 4), 1.1, 0.4); } }
+function roof(c, a, b, d, e, rows) { // tiled slope: a b along the ridge, e d along the eave
+  wash(c, [a, b, d, e], '#c8694c', 0.95, 2); wash(c, [[(a[0] + b[0]) / 2, a[1]], b, d, [(d[0] + e[0]) / 2, d[1]]], '#a34a48', 0.4, 2);
+  const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+  for (let i = 1; i < rows; i++) { const t = i / rows, p = mix(a, e, t), q = mix(b, d, t), n = Math.round((q[0] - p[0]) / 13); for (let k = 0; k < n; k++) { const u = mix(p, q, k / n), v = mix(p, q, (k + 1) / n); if (R() < 0.8) ink(c, curve(u, [(u[0] + v[0]) / 2, u[1] + 6], v, 3), 1, 0.38); } }
+  ink(c, line(a, b), 2.8, 0.8); ink(c, line(b, d), 2.2, 0.8); ink(c, line(d, e), 2.8, 0.8); ink(c, line(e, a), 2.2, 0.8);
+}
+function house(c, x, y) { // a tharavad with its steps
+  const W = 560;
+  wash(c, [[x + 30, y], [x + 30, y - 120], [x + W - 30, y - 120], [x + W - 30, y]], '#f4e3cd', 1.2, 2); wash(c, [[x + 30, y - 70], [x + 30, y - 122], [x + W - 30, y - 122], [x + W - 30, y - 86]], '#9a7087', 0.55, 3);
+  for (const d of [90, 180, 340, 430]) { wash(c, [[x + d, y - 26], [x + d, y - 98], [x + d + 40, y - 98], [x + d + 40, y - 26]], '#7a4636', 1, 1); ink(c, [[x + d, y - 26], [x + d, y - 98], [x + d + 40, y - 98], [x + d + 40, y - 26], [x + d, y - 26]], 1.6, 0.7); ink(c, line([x + d + 20, y - 26], [x + d + 20, y - 98]), 1.2, 0.6); }
+  wash(c, [[x + 253, y - 12], [x + 253, y - 108], [x + 307, y - 108], [x + 307, y - 12]], '#5b2f2a', 1.2, 1); ink(c, [[x + 253, y - 12], [x + 253, y - 108], [x + 307, y - 108], [x + 307, y - 12]], 2, 0.8); ink(c, line([x + 280, y - 12], [x + 280, y - 108]), 1.4, 0.7);
+  for (let i = 0; i < 8; i++) { const p = x + 44 + i * 65.5; wash(c, [[p, y - 8], [p + 1, y - 122], [p + 11, y - 122], [p + 12, y - 8]], '#fffaf0', 1.5, 0.6); ink(c, line([p, y - 8], [p + 1, y - 122]), 1.5, 0.7); ink(c, line([p + 12, y - 8], [p + 11, y - 122]), 1.8, 0.75); }
+  roof(c, [x + 60, y - 196], [x + W - 60, y - 196], [x + W + 22, y - 112], [x - 22, y - 112], 7);
+  wash(c, [[x + 140, y - 194], [x + 140, y - 236], [x + W - 140, y - 236], [x + W - 140, y - 194]], '#ead0b6', 1, 1); for (let i = 0; i < 9; i++) ink(c, line([x + 156 + i * 31, y - 196], [x + 156 + i * 31, y - 232]), 1.2, 0.5);
+  roof(c, [x + 190, y - 300], [x + W - 190, y - 300], [x + W - 100, y - 228], [x + 100, y - 228], 6);
+  wash(c, [[x + W / 2 - 62, y - 118], [x + W / 2, y - 186], [x + W / 2 + 62, y - 118]], '#b9583f', 1.2, 1); ink(c, [[x + W / 2 - 66, y - 114], [x + W / 2, y - 190], [x + W / 2 + 66, y - 114]], 3, 0.8);
+  for (let i = 0; i < 4; i++) { const q = 60 + i * 20; wash(c, [[x + W / 2 - q, y + i * 11 - 8], [x + W / 2 + q, y + i * 11 - 8], [x + W / 2 + q, y + i * 11 + 3], [x + W / 2 - q, y + i * 11 + 3]], '#d9c2b4', 1, 1); ink(c, line([x + W / 2 - q, y + i * 11 + 3], [x + W / 2 + q, y + i * 11 + 3]), 1.6, 0.6); }
+  ink(c, line([x + 26, y], [x + W - 26, y]), 2, 0.6);
+}
+function disc(c, x, y, r, col, a) { wash(c, Array.from({ length: 60 }, (_, i) => [x + Math.cos(i / 9.55) * r, y + Math.sin(i / 9.55) * r]), col, a, r * 0.02); }
+function karimpana(c, x, base, h, s = 1, strong = 1, cols = ['#2d6a5a', '#43806a', '#6b9c72', '#2a5a58']) { // the palmyra of Palakkad: straight, dark, with a round crown of fans
+  h = Math.min(h, base - 128 * s - 8);
+  const tr = curve([x, base], [x + 6 * s, base - h / 2], [x, base - h - 26 * s], 24), w = 9 * s, L = tr.map(([a, b], i) => [a - w * (1.35 - i / 60), b]), Q = tr.map(([a, b], i) => [a + w * (1.35 - i / 60), b]);
+  wash(c, [...L, ...Q.slice().reverse()], '#7d6670', 1.1 * strong, 1); wash(c, [...tr, ...Q.slice().reverse()], '#4d3a4c', 0.6 * strong, 1); ink(c, L, 1.5 * s, 0.6 * strong); ink(c, Q, 2 * s, 0.75 * strong);
+  for (let i = 1; i < 24; i++) ink(c, [L[i], Q[i]], 1 * s, 0.3 * strong);
+  for (let k = 0; k < 9; k++) { const a = rnd(0.5, 2.6), l = rnd(34, 60) * s; blob(c, x + Math.cos(a) * l * 0.5, base - h + Math.sin(a) * l, 9 * s, 22 * s, '#b08a62', 0.5 * strong, 8); }
+  const fans = Array.from({ length: 30 }, () => [rnd(-3.6, 0.45), rnd(0.35, 1)]).concat(Array.from({ length: 7 }, () => [rnd(-3.3, 0.2), rnd(0, 0.35)])).sort((p, q) => q[1] - p[1]);
+  for (const [a, d] of fans) {
+    const l = 62 * s * d, fx = x + Math.cos(a) * l, fy = base - h + Math.sin(a) * l * 0.95, r = rnd(44, 58) * s, col = cols[Math.floor(R() * cols.length)];
+    const rays = Array.from({ length: 15 }, (_, i) => a - 1.55 + (i / 14) * 3.1), edge = [];
+    rays.forEach((u, i) => { const g = r * (0.72 + 0.28 * Math.cos((i - 7) / 5)); edge.push([fx + Math.cos(u - 0.09) * g * 0.72, fy + Math.sin(u - 0.09) * g * 0.72], [fx + Math.cos(u) * g, fy + Math.sin(u) * g]); });
+    wash(c, [[fx, fy], ...edge], col, 0.85 * strong, 0.8 * s); ink(c, edge, 0.9 * s, 0.4 * strong);
+    for (let i = 1; i < edge.length; i += 4) ink(c, [[fx, fy], edge[i]], 0.8 * s, 0.35 * strong);
+  }
+}
+function umbrella(c, x, y, w, col, dark) { // muthukkuda
+  ink(c, line([x, y], [x, y + w * 1.02]), 3, 0.8, '#a8782c'); const h = w * 0.42, up = curve([x - w / 2, y + h], [x - w * 0.34, y - h * 0.5], [x, y], 12).concat(curve([x, y], [x + w * 0.34, y - h * 0.5], [x + w / 2, y + h], 12));
+  wash(c, up, col, 1.5, 1); wash(c, [...up.slice(13), [x + w * 0.1, y + h]], dark, 0.7, 1); ink(c, up, 2, 0.75); for (const k of [-0.3, -0.1, 0.12, 0.32]) ink(c, curve([x, y], [x + k * w * 0.8, y + h * 0.2], [x + k * w, y + h], 8), 1.1, 0.45);
+  for (let i = 0; i <= 14; i++) { const q = x - w / 2 + (i / 14) * w; disc(c, q, y + h + 2, 4.4, '#efb23a', 1.5); ink(c, line([q, y + h + 5], [q, y + h + 16]), 2.2, 0.8, '#d9952a'); } disc(c, x, y - 5, 6, '#efb23a', 1.6);
+}
+function elephant(c, x, y, s, umb) {
+  const P = (a, b) => [x + a * s, y + b * s], both = f => [-1, 1].forEach(f), G = '#5f5866', D = '#3d3546';
+  umbrella(c, x, y - 392 * s, 150 * s, ...umb);
+  wash(c, curve(P(-76, -70), P(-92, -238), P(0, -236)).concat(curve(P(0, -236), P(92, -238), P(76, -70))), D, 1.3, 2);
+  both(k => { wash(c, [P(k * 64, -110), P(k * 70, -4), P(k * 26, -4), P(k * 20, -110)], G, 1.4, 1.5); ink(c, line(P(k * 66, -104), P(k * 70, -3)), 2, 0.7); ink(c, line(P(k * 24, -90), P(k * 26, -3)), 1.8, 0.6); for (const n of [32, 47, 62]) disc(c, ...P(k * n, -7), 5 * s, '#d8c8bc', 1); disc(c, ...P(k * 47, -34), 3, '#efb23a', 1); ink(c, curve(P(k * 25, -36), P(k * 47, -28), P(k * 69, -36), 8), 3, 0.8, '#d9952a'); });
+  both(k => { const e = curve(P(k * 34, -206), P(k * 112, -232), P(k * 104, -160), 12).concat(curve(P(k * 104, -160), P(k * 92, -92), P(k * 40, -122), 12)); wash(c, e, '#76697a', 1.4, 2); wash(c, e.slice(8, 24), '#c39aa0', 0.6, 3); ink(c, e, 1.9, 0.7); });
+  const head = curve(P(-44, -130), P(-62, -232), P(0, -226)).concat(curve(P(0, -226), P(62, -232), P(44, -130)));
+  wash(c, [...head, ...curve(P(22, -96), P(16, -50), P(22, -14), 10), ...curve(P(4, -10), P(-12, -50), P(-24, -100), 10)], G, 1.7, 1.2); ink(c, head, 2, 0.6);
+  ink(c, curve(P(24, -110), P(14, -50), P(22, -14), 12), 2, 0.75); ink(c, curve(P(-24, -110), P(-14, -44), P(4, -10), 12), 2, 0.75); for (let i = 0; i < 7; i++) ink(c, curve(P(-17 + i * 1.6, -88 + i * 11), P(0, -82 + i * 11), P(18 - i * 0.4, -88 + i * 11), 5), 1, 0.4);
+  both(k => { const t = curve(P(k * 26, -116), P(k * 32, -70), P(k * 50, -58), 10); wash(c, [...t, ...curve(P(k * 50, -58), P(k * 24, -64), P(k * 17, -112), 10)], '#fff5e2', 2, 0.4); ink(c, t, 1.5, 0.7); ink(c, curve(P(k * 50, -58), P(k * 24, -64), P(k * 17, -112), 10), 1.4, 0.6); disc(c, ...P(k * 35, -146), 4 * s, '#2a1a26', 1.6); });
+  // the golden nettipattam
+  const n = curve(P(-36, -218), P(-46, -160), P(0, -74), 14).concat(curve(P(0, -74), P(46, -160), P(36, -218), 14)); wash(c, n, '#f0b12e', 2, 0.6); wash(c, n.slice(14), '#d98f1f', 0.55, 1); ink(c, n, 3, 0.9, '#b5301f'); ink(c, n, 1.2, 0.7);
+  for (let r = 0; r < 8; r++) { const m = Math.max(1, 6 - Math.floor(r * 0.72)), yy = -206 + r * 15.4; for (let i = 0; i < m; i++) { const xx = (i - (m - 1) / 2) * 10.6; disc(c, ...P(xx, yy), 4.6 * s, '#ffdf7d', 1.7); ink(c, curve(P(xx - 4, yy + 1), P(xx, yy + 7), P(xx + 4, yy + 1), 4), 1, 0.6, '#a5641a'); } }
+  disc(c, ...P(0, -166), 9 * s, '#c8305a', 1.3);
+  for (let i = 0; i < 13; i++) { const t = i / 12, p = curve(P(-52, -124), P(0, -60), P(52, -124), 12)[i]; disc(c, p[0], p[1] - 6, 4.4 * s, i % 2 ? '#efb23a' : '#e06a2a', 1.4); }
+  // men above, with peacock fans and white whisks
+  for (const [a, h] of [[-34, 58], [0, 50], [34, 58]]) { wash(c, [P(a - 13, -222), P(a - 10, -222 - h * 0.72), P(a + 10, -222 - h * 0.72), P(a + 13, -222)], '#b97c5b', 1.4, 0.8); wash(c, [P(a - 15, -218), P(a - 12, -238), P(a + 12, -238), P(a + 15, -218)], '#fffaf0', 1.8, 0.8); disc(c, ...P(a, -222 - h * 0.72 - 9), 9 * s, '#a86c50', 1.5); wash(c, curve(P(a - 9, -231 - h * 0.72), P(a, -252 - h * 0.72), P(a + 9, -231 - h * 0.72), 8), '#33212d', 1.6, 0.4); ink(c, [P(a - 13, -222), P(a - 10, -222 - h * 0.72)], 1.4, 0.6); ink(c, [P(a + 13, -222), P(a + 10, -222 - h * 0.72)], 1.4, 0.6); }
+  both(k => { ink(c, line(P(k * 38, -240), P(k * 66, -286)), 2, 0.7, '#8a5a2c'); disc(c, ...P(k * 70, -298), 20 * s, '#1f7c86', 1.4); disc(c, ...P(k * 70, -298), 13 * s, '#e0a832', 1.3); disc(c, ...P(k * 70, -298), 7 * s, '#2b4c8a', 1.4); for (let i = 0; i < 14; i++) { const u = i * 0.449; ink(c, line([x + k * 70 * s + Math.cos(u) * 20 * s, y - 298 * s + Math.sin(u) * 20 * s], [x + k * 70 * s + Math.cos(u) * 28 * s, y - 298 * s + Math.sin(u) * 28 * s]), 2, 0.7, '#2c8f7c'); } });
+}
+function crowd(c, a, b, y, h) { for (let x = a; x < b; x += rnd(13, 22)) { const q = Math.min(1, Math.min(x - a, b - x) / 160), k = h * rnd(0.8, 1.1), y0 = y + rnd(-3, 5); if (q < R() * 0.7) continue; const shirt = ['#fff7ea', '#e7b2bd', '#8fbcae', '#f0cf8c', '#b88fb0', '#fff7ea'][Math.floor(R() * 6)]; wash(c, [[x - 7, y0], [x - 8, y0 - k * 0.72], [x + 8, y0 - k * 0.72], [x + 7, y0]], shirt, 1.1, 1); disc(c, x, y0 - k * 0.86, 6, '#8d5d4d', 1.1); disc(c, x, y0 - k * 0.95, 5.6, '#3a2632', 1.1); ink(c, [[x - 7, y0], [x - 8, y0 - k * 0.72], [x + 8, y0 - k * 0.72], [x + 7, y0]], 1, 0.35); } }
+function festoon(c, a, b, sag) { const p = curve(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag * 2], b, 44); ink(c, p, 1.3, 0.55); p.forEach(([x, y], i) => { if (!i || i > 43) return; if (i % 3) { wash(c, [[x - 4, y], [x + 4, y], [x + rnd(-1, 1), y + 19]], ['#c6cf74', '#e9d98c'][i % 2], 1.2, 0.5); ink(c, line([x, y], [x, y + 18]), 0.8, 0.4); } else { disc(c, x, y + 6, 6.4, ['#e8952c', '#d43f66', '#fff3df', '#8d3d6a', '#2f9a7f'][(i / 3) % 5 | 0], 1.4); } }); }
+function firework(c, x, y, r, col, col2) { for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.283 + rnd(-0.05, 0.05), l = r * rnd(0.72, 1.05), e = [x + Math.cos(a) * l, y + Math.sin(a) * l + l * 0.16], k = i % 2 ? col : col2; c.globalCompositeOperation = 'source-over'; ink(c, curve([x + Math.cos(a) * l * 0.22, y + Math.sin(a) * l * 0.2], [x + Math.cos(a) * l * 0.7, y + Math.sin(a) * l * 0.62], e, 8), 2.4, 0.62, k); disc(c, e[0], e[1], rnd(2.5, 5), k, 1.3); if (i % 3 === 0) disc(c, x + Math.cos(a) * l * 0.55, y + Math.sin(a) * l * 0.5, 2.4, '#fff3c4', 1.4); } }
+function paddy(c, a, b, y, h) { // fields one behind the other, each with its bund
+  const rows = 6; for (let r = 0; r < rows; r++) { const y0 = y - h * (1 - r / rows), y1 = y - h * (1 - (r + 1) / rows), P = []; for (let x = a; x <= b; x += 40) P.push([x, y0 + Math.sin(x / 260 + r * 1.7) * 5]); wash(c, [...P, [b, y1 + 9], [a, y1 + 9]], ['#a9c98a', '#c3d584', '#8fc08a', '#d3d987', '#9ecb7e', '#b7d27f'][r], 1.1, 2.5); for (let x = a; x < b; x += 40) if (R() < 0.75) ink(c, [[x, y0 + Math.sin(x / 260 + r * 1.7) * 5], [x + 40, y0 + Math.sin((x + 40) / 260 + r * 1.7) * 5]], 1.5, 0.35, '#5a7a4a'); const g = 5 + r * 2.6; for (let x = a; x < b; x += 9 - r * 0.6) { const q = x + rnd(-3, 3), w = rnd(y0 + g, y1 + 6); ink(c, [[q, w], [q + rnd(-3, 3), w - g]], 1, 0.34, R() < 0.7 ? '#3f8a55' : '#c39a3a'); } for (let x = a + rnd(0, 300); x < b; x += rnd(260, 520)) ink(c, line([x, y0], [x + rnd(-60, 60), y1 + 6]), 2.2, 0.3, '#7a6a4a'); }
+}
+function canoe(c, x, y, s) { const P = (a, b) => [x + a * s, y + b * s]; const t = curve(P(-120, -20), P(0, 18), P(120, -22)), l = curve(P(120, -22), P(0, 50), P(-120, -20)); wash(c, [...t, ...l], '#7b463b', 1.3, 1.5); ink(c, t, 2.2 * s, 0.8); ink(c, l, 2.4 * s, 0.8); }
+function pandal(c, x, y) { // cloth and flowers waiting for the day
+  const W = 440, H = 250;
+  for (const p of [0, 146, 294, 440]) { wash(c, [[x + p - 5, y], [x + p - 4, y - H + 30], [x + p + 6, y - H + 30], [x + p + 7, y]], '#e9cfa0', 1.4, 1); ink(c, line([x + p - 5, y], [x + p - 4, y - H + 30]), 1.7, 0.7); ink(c, line([x + p + 7, y], [x + p + 6, y - H + 30]), 1.7, 0.7); }
+  wash(c, [[x - 36, y - H + 36], [x + 30, y - H - 32], [x + W / 2, y - H - 62], [x + W - 30, y - H - 32], [x + W + 36, y - H + 36]], '#fbe9d8', 1.6, 2); wash(c, [[x + W / 2, y - H - 62], [x + W - 30, y - H - 32], [x + W + 36, y - H + 36], [x + W / 2, y - H + 36]], '#dba6b4', 0.8, 3);
+  ink(c, curve([x - 36, y - H + 36], [x + 40, y - H - 36], [x + W / 2, y - H - 62]), 2.4, 0.8); ink(c, curve([x + W / 2, y - H - 62], [x + W - 40, y - H - 36], [x + W + 36, y - H + 36]), 2.4, 0.8);
+  for (let i = 1; i < 8; i++) ink(c, curve([x + W / 2, y - H - 60], [x + i * 55, y - H - 25], [x - 36 + i * 64, y - H + 36]), 1.1, 0.35);
+  for (let i = 0; i < 8; i++) { const a = x - 36 + i * 64, g = curve([a, y - H + 36], [a + 32, y - H + 86], [a + 64, y - H + 36], 14); g.forEach(([p, q], k) => blob(c, p, q, 6, 6, k % 3 ? '#e79a2f' : '#c8305a', 1, 7)); }
+  for (const p of [0, 440]) { for (const side of [-1, 1]) { const f = [[x + p, y - H + 40], ...curve([x + p + side * 34, y - H + 50], [x + p + side * 12, y - 130], [x + p + side * 26, y - 4], 10), [x + p, y - 4]]; wash(c, f, side < 0 ? '#8d3d6a' : '#2f8a72', 0.8, 2); ink(c, f, 1.5, 0.55); } for (let q = 0; q < 24; q++) blob(c, x + p + rnd(-9, 9), y - 6 - q * 9, 6, 6, ['#fff6e6', '#e79a2f', '#d94f72'][q % 3], 0.95, 7); }
+}
+function water(c, W, y, H, cols) {
+  for (let i = 0; i < 520; i++) { const t = Math.pow(R(), 1.5), b = y + t * (H - y), l = rnd(20, 60) * (0.6 + t * 2.4), a = rnd(0, W); c.globalAlpha = rnd(0.12, 0.36) * (1 - t * 0.85); c.strokeStyle = cols[i % cols.length]; c.lineWidth = rnd(1, 2.4) + t * 2; c.beginPath(); c.moveTo(a, b); c.quadraticCurveTo(a + l / 2, b + rnd(-4, 4), a + l, b); c.stroke(); } c.globalAlpha = 1;
+}
+function mirror(c, y, depth, strength) { // what stands on the bank, upside down in the water
+  const W = c.canvas.width, copy = sheet(W, depth); copy.translate(0, depth); copy.scale(1, -1 / 0.62); copy.drawImage(c.canvas, 0, y - depth / 0.62 * 1, W, depth / 0.62, 0, 0 - 0, W, depth / 0.62 * 1);
+  const f = sheet(W, depth); for (let r = 0; r < depth; r += 3) f.drawImage(copy.canvas, 0, r, W, 3, Math.sin(r * 0.32) * (1 + r * 0.05) + rnd(-1, 1), r, W, 3);
+  f.globalCompositeOperation = 'destination-in'; const g = f.createLinearGradient(0, 0, 0, depth); g.addColorStop(0, `rgba(0,0,0,${strength})`); g.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = g; f.fillRect(0, 0, W, depth);
+  c.drawImage(f.canvas, 0, y + 2);
+}
+function farBank() {
+  seed = 11; const W = 4200, H = 700, Y = 470, c = sheet(W, H);
+  const range = (col, a, y, h, f, gap) => { const top = []; let j = 0; for (let x = -20; x <= W + 40; x += 22) { j = j * 0.72 + rnd(-1, 1) * h * 0.06; const g = 1 - 0.72 * Math.exp(-(((x - gap) / 330) ** 2)), fall = 1 - 0.55 * Math.min(1, Math.max(0, (x - 1700) / 1900)); top.push([x, y - h * g * fall * (0.55 + 0.3 * Math.abs(Math.sin(x / f + h)) + 0.24 * Math.abs(Math.sin(x / (f * 0.41) + h * 2))) - j]); }
+    wash(c, [...top, [W + 40, Y], [-20, Y]], col, a, 2.5); ink(c, top, 1.5, 0.26); for (let i = 3; i < top.length - 3; i += 3) if (R() < 0.7) { const [x, q] = top[i], d = rnd(20, 70); ink(c, curve([x, q + 4], [x + rnd(4, 20), q + d * 0.5], [x + rnd(10, 40), q + d], 6), 1.1, 0.2); } };
+  range('#a99bc4', 0.55, Y - 40, 290, 330, 1180); range('#83a9bb', 0.6, Y - 24, 190, 250, 1330); range('#7db3a0', 0.6, Y - 8, 96, 190, 900);
+  const cols = ['#5f9b8f', '#7fb09b', '#94b69a', '#6a9a9c']; for (let x = 0; x < W; x += rnd(26, 60)) bush(c, x, Y + 2, rnd(60, 130), rnd(12, 28), cols);
+  for (let x = 20; x < W; x += rnd(60, 170)) (R() < 0.62 - x / 9000 ? karimpana(c, x, Y, rnd(110, 180), 0.34, 0.6, cols) : palm(c, x, Y, rnd(110, 180), rnd(-30, 30), 0.38, 0.6, cols));
+  const m = c.createLinearGradient(0, Y, 0, H); m.addColorStop(0, 'rgba(190,214,160,.85)'); m.addColorStop(1, 'rgba(190,214,160,0)'); c.fillStyle = m; c.fillRect(0, Y, W, H - Y); return c.canvas;
+}
+function nearBank() {
+  seed = 23; const W = 6000, H = 1000, Y = 700, c = sheet(W, H);
+  // fireworks first: everything else stands before them
+  firework(c, 3860, 170, 120, '#e0566f', '#f0a535'); firework(c, 4400, 120, 100, '#f0b545', '#fff0c0'); firework(c, 5060, 190, 118, '#8f62b8', '#f29ab0'); firework(c, 5420, 120, 130, '#f0a535', '#e0566f'); firework(c, 5800, 210, 104, '#4aa79a', '#f7d36a');
+  paddy(c, -20, W + 20, Y, 104);
+  // Palakkad: palmyras over the fields
+  karimpana(c, 120, Y - 46, 470, 1.15); karimpana(c, 330, Y - 74, 330, 0.8); karimpana(c, 420, Y - 78, 290, 0.72); karimpana(c, 860, Y - 40, 540, 1.25); karimpana(c, 1010, Y - 70, 360, 0.86); palm(c, 1290, Y - 34, 440, -60, 1.05); karimpana(c, 1480, Y - 72, 330, 0.8); karimpana(c, 1660, Y - 40, 500, 1.15); banana(c, 1830, Y - 34, 0.85);
+  // the house by the field
+  palm(c, 2140, Y - 40, 540, -60, 1.2); banana(c, 2110, Y - 32, 0.95); palm(c, 2890, Y - 44, 470, 50, 1.1); house(c, 2220, Y - 42); bush(c, 2010, Y - 26, 220, 28); bush(c, 2790, Y - 26, 190, 30);
+  karimpana(c, 3060, Y - 38, 520, 1.2); palm(c, 3270, Y - 60, 390, 40, 0.95);
+  // the pooram ground, with the same trees and the same field about it
+  palm(c, 3490, Y - 58, 500, -40, 1.1); crowd(c, 3380, 4800, Y - 66, 44);
+  const silk = [['#d8375e', '#8d1a45'], ['#f0b02f', '#c4721d'], ['#2f9a7f', '#17594f'], ['#8d3d8a', '#4f1f5a'], ['#ef7f3a', '#b2431f'], ['#3b7fc0', '#234a86'], ['#e4577f', '#97284f']];
+  [-3, 3, -2, 2, -1, 1, 0].forEach(k => elephant(c, 4080 + k * 152, Y - 34 + (3 - Math.abs(k)) * 4, 0.92 + (3 - Math.abs(k)) * 0.03, silk[k + 3]));
+  crowd(c, 3510, 4650, Y - 4, 40); karimpana(c, 4680, Y - 40, 510, 1.15); bush(c, 3370, Y - 20, 200, 24); bush(c, 4600, Y - 20, 200, 24); karimpana(c, 4880, Y - 70, 350, 0.84);
+  // the wedding
+  banana(c, 5110, Y - 30, 0.9); pandal(c, 5210, Y - 36); banana(c, 5740, Y - 32, 0.95); palm(c, 5830, Y - 36, 540, 40, 1.2); palm(c, 5060, Y - 56, 420, -30, 1);
+  // one string of flowers and young palm leaves runs from the house to the wedding
+  [[2790, 420, 3060, 330], [3060, 330, 3500, 360], [4680, 330, 5174, 474], [5686, 474, 5850, 380]].forEach(([a, b, d, e]) => festoon(c, [a, b], [d, e], 46));
+  // the river's edge
+  const e = []; for (let x = -20; x <= W + 20; x += 30) e.push([x, Y + 2 + Math.sin(x / 210) * 7 + Math.sin(x / 67) * 3]); wash(c, [...e, [W + 20, Y + 22], [-20, Y + 22]], '#b98c68', 1, 3); wash(c, [...e.map(([x, y]) => [x, y + 10]), [W + 20, Y + 24], [-20, Y + 24]], '#8a5f56', 0.7, 3); ink(c, e, 1.8, 0.5);
+  for (let x = 0; x < W; x += 7) { const y = Y + 4 + Math.sin(x / 210) * 7; if (R() < 0.6) ink(c, curve([x, y + 5], [x + rnd(-3, 3), y - 8], [x + rnd(-10, 10), y - rnd(8, 24)], 4), 1.2, 0.5, R() < 0.7 ? '#3c7a55' : INK); if (R() < 0.05) disc(c, x, y - rnd(10, 22), 4, ['#fff6e6', '#e79a2f', '#d94f72'][x % 3], 1.4); }
+  mirror(c, Y + 20, 250, 0.44); water(c, W, Y + 24, H, ['#4f858d', '#7f6f92', '#ffffff', '#c78a9c']); canoe(c, 1420, Y + 66, 1.15); canoe(c, 3150, Y + 74, 1.1);
+  for (let i = 0; i < 24; i++) { const x = rnd(150, 3500), y = rnd(60, 260), q = rnd(7, 15); ink(c, curve([x - q, y - q * 0.4], [x - q * 0.4, y - q * 0.7], [x, y], 5).concat(curve([x, y], [x + q * 0.5, y - q * 0.8], [x + q * 1.1, y - q * 0.3], 5)), 1.7, 0.6); }
+  // the water thins into bare paper, where the words stand
+  c.globalCompositeOperation = 'destination-out'; const g = c.createLinearGradient(0, Y + 90, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)'); c.fillStyle = g; c.fillRect(0, Y + 90, W, H - Y - 90); return c.canvas;
+}
+function flower(c, x, y, r, col, dark) { for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283 + rnd(-0.1, 0.1); blob(c, x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.46, r * 0.46, col, 1.15, 8); } blob(c, x, y, r * 0.42, r * 0.42, dark, 1, 8); for (let i = 0; i < 9; i++) { const a = rnd(0, 6.28); ink(c, curve([x + Math.cos(a) * r * 0.25, y + Math.sin(a) * r * 0.25], [x + Math.cos(a + 0.3) * r * 0.7, y + Math.sin(a + 0.3) * r * 0.7], [x + Math.cos(a + 0.6) * r * 0.85, y + Math.sin(a + 0.6) * r * 0.85], 4), 1.1, 0.4, dark); } }
+function leafSprig(c, x, y, a, l, s = 1) { const e = [x + Math.cos(a) * l, y + Math.sin(a) * l + l * 0.2], sp = curve([x, y], [x + Math.cos(a) * l * 0.55, y + Math.sin(a) * l * 0.4], e, 14); ink(c, sp, 2.2 * s, 0.7); for (let i = 2; i < 15; i += 1.5 | 0 || 1) { const [p, q] = sp[i], side = i % 2 ? 1 : -1, u = a + side * 0.85, g = rnd(34, 52) * s * (1.1 - i / 26); const t = [p + Math.cos(u) * g, q + Math.sin(u) * g + 6], n = [-Math.sin(u) * 12 * s, Math.cos(u) * 12 * s], m = [(p + t[0]) / 2, (q + t[1]) / 2]; const up = curve([p, q], [m[0] + n[0], m[1] + n[1]], t, 7), dn = curve(t, [m[0] - n[0], m[1] - n[1]], [p, q], 7); wash(c, [...up, ...dn], LEAF[i % 5], 1.1, 0.8); ink(c, up, 1.2, 0.55); ink(c, dn, 1.2, 0.55); ink(c, line([p, q], t), 0.8, 0.4); } }
+function garland() { // strings of jasmine and marigold hanging from leaves, for the upper corner
+  seed = 41; const W = 620, H = 900, c = sheet(W, H);
+  [[34, 700, 0], [92, 520, 1], [150, 640, 2], [212, 400, 0], [272, 470, 1], [336, 270, 2], [398, 330, 0], [462, 170, 1]].forEach(([x, l, k]) => { ink(c, line([x, 0], [x, l]), 1.4, 0.6); for (let y = 24; y < l; y += 17) { const big = k !== 0 && Math.round(y / 17) % 6 === 0; if (big) { flower(c, x, y + 4, 17, k === 1 ? '#e8952c' : '#c93a62', k === 1 ? '#b4591c' : '#7d1a3f'); y += 12; } else for (const o of [-6, 6]) { blob(c, x + o + rnd(-1, 1), y + rnd(-2, 2), 8.5, 7.5, '#fffdf4', 1.6, 8); ink(c, curve([x + o - 7, y], [x + o, y - 9], [x + o + 7, y], 5), 1, 0.42); ink(c, curve([x + o - 7, y], [x + o, y + 8], [x + o + 7, y], 5), 1.1, 0.45); } } flower(c, x, l + 10, 21, k === 2 ? '#c93a62' : '#e8952c', k === 2 ? '#7d1a3f' : '#b4591c'); for (const o of [-9, 0, 9]) blob(c, x + o, l + 38 - Math.abs(o) * 0.6, 4.5, 12, '#fffdf4', 1.5, 8); });
+  for (let i = 0; i < 15; i++) leafSprig(c, rnd(-20, 40) + i * 38, rnd(-14, 14), rnd(0.35, 1.7), rnd(110, 170) * (1.12 - i * 0.045), 1.05);
+  for (let i = 0; i < 9; i++) flower(c, 24 + i * 58 + rnd(-10, 10), rnd(14, 52), rnd(22, 32) * (1.1 - i * 0.05), ['#f1b9c6', '#c93a62', '#fff3df', '#e8952c'][i % 4], ['#b45a78', '#7d1a3f', '#cda878', '#b4591c'][i % 4]);
+  return c.canvas;
+}
+function hoop() { // a gold hoop wound with flowers: it goes along through the whole invitation
+  seed = 97; const c = sheet(1000, 1000), at = (a, r) => [500 + Math.cos(a) * r, 500 + Math.sin(a) * r];
+  const g = c.createLinearGradient(80, 60, 920, 940); [[0, '#f6dc94'], [0.25, '#c8932f'], [0.45, '#f3d27e'], [0.7, '#a8741f'], [1, '#e8bf62']].forEach(([p, k]) => g.addColorStop(p, k));
+  c.strokeStyle = g; c.lineWidth = 17; c.beginPath(); c.arc(500, 500, 430, 0, 7); c.stroke();
+  const ring = r => Array.from({ length: 121 }, (_, i) => at(i / 19.1, r)); ink(c, ring(438.5), 2, 0.6, '#6d4312'); ink(c, ring(421.5), 1.8, 0.55, '#6d4312'); ink(c, ring(433), 2.4, 0.5, '#fff2c4');
+  const wind = (from, to, big) => {
+    for (let a = from; a < to; a += 0.075) for (const o of [-1, 1]) { const [x, y] = at(a, 432 + (o > 0 ? 8 : -4)); leafSprig(c, x, y, a + o * rnd(0.5, 1.1) + (o < 0 ? Math.PI : 0), rnd(26, 46) * (o > 0 ? 1 : 0.7), 0.6); }
+    const n = Math.round((to - from) / 0.062); for (let i = 0; i <= n; i++) { const t = i / n, a = from + (to - from) * t, [x, y] = at(a, 434 + rnd(-6, 16)); flower(c, x, y, (9 + big * Math.sin(Math.PI * t)) * rnd(0.75, 1.1), ['#fff3df', '#e8952c', '#f1b9c6', '#fff3df', '#c93a62'][i % 5], ['#cda878', '#b4591c', '#b45a78', '#cda878', '#7d1a3f'][i % 5]); }
+  };
+  wind(1.75, 3.5, 22); wind(5.1, 5.95, 15); return c.canvas;
+}
+// What the couple's paintings sit on and stand behind. Each sheet has the size of its painting.
+function block(c, x, y, w, h) { // laterite, the red stone of Kerala
+  const top = [[x - 8, y], [x + w + 8, y], [x + w - 6, y + 30], [x + 6, y + 30]]; wash(c, [[x, y + 24], [x + w, y + 24], [x + w, y + h], [x, y + h]], '#b9674a', 2, 1.5); wash(c, [[x, y + 24], [x + w, y + 24], [x + w, y + 60], [x, y + 60]], '#6d3a3c', 0.6, 3);
+  for (let r = 0, q = y + 26; q < y + h - 6; q += 62, r++) { ink(c, line([x, q], [x + w, q]), 2, 0.45); for (let k = x + (r % 2 ? 60 : 118); k < x + w - 10; k += 118) { ink(c, line([k, q], [k + rnd(-2, 2), Math.min(y + h, q + 62)]), 2, 0.45); const l = Math.max(x + 4, k - 112); wash(c, [[l, q + 5], [k - 5, q + 5], [k - 5, Math.min(y + h, q + 57)], [l, Math.min(y + h, q + 57)]], ['#c97c58', '#a9573f', '#b86f52', '#d08d68'][Math.floor(R() * 4)], 0.7, 3); } }
+  for (let i = 0; i < (w * h) / 900; i++) disc(c, x + rnd(6, w - 6), y + rnd(66, h - 4), rnd(1.2, 3.2), R() < 0.7 ? '#7d3f34' : '#e0a884', 0.8);
+  wash(c, top, '#e3cdb4', 2.2, 1); wash(c, [[x, y + 14], [x + w, y + 14], [x + w - 6, y + 30], [x + 6, y + 30]], '#b89a8c', 0.6, 2); ink(c, [...top, top[0]], 2.2, 0.7); ink(c, [[x, y + 28], [x, y + h]], 2.2, 0.65); ink(c, [[x + w, y + 28], [x + w, y + h]], 2.4, 0.7);
+}
+function tuft(c, a, b, y, h) { for (let x = a; x < b; x += 5) ink(c, curve([x, y + 4], [x + rnd(-4, 4), y - h * 0.5], [x + rnd(-14, 14), y - rnd(0.4, 1) * h], 5), 2.2, 0.75, ['#3c7a55', '#6ea25f', '#2f6a52', '#94b765'][Math.floor(R() * 4)]); }
+function seat() { seed = 61; const c = sheet(1024, 1536); block(c, 20, 960, 800, 545); tuft(c, 6, 200, 1512, 60); tuft(c, 720, 850, 1512, 70); for (let i = 0; i < 9; i++) flower(c, rnd(10, 120), rnd(1440, 1500), rnd(9, 15), ['#f1b9c6', '#fff3df', '#e8952c'][i % 3], '#b4591c'); return c.canvas; }
+function steps() { seed = 67; const c = sheet(1220, 1289); block(c, 70, 770, 1090, 400); block(c, 6, 1120, 1208, 169); return c.canvas; }
+function bed() { // flowers at his feet: his picture ends below the knee
+  seed = 79; const W = 924, H = 260, c = sheet(W, H), top = x => 92 + Math.pow(Math.abs(x - 462) / 430, 3) * 120 + Math.sin(x / 46) * 16 + Math.sin(x / 19) * 7;
+  const body = [[60, H - 4]]; for (let x = 50; x <= 874; x += 14) body.push([x, Math.min(H - 14, top(x) + 46)]); body.push([864, H - 4]); for (let k = 0; k < 4; k++) wash(c, body, ['#2f6f58', '#2a6552'][k % 2], 2, 5);
+  for (let i = 0; i < 230; i++) { const x = rnd(44, 880), y = rnd(100, H - 4); if (y > top(x) + 34) leafSprig(c, x, y, -Math.PI / 2 + (x - 462) / 620 + rnd(-0.7, 0.7), rnd(42, 72), 0.7); }
+  for (let i = 0, n = 0; i < 500 && n < 40; i++) { const x = rnd(56, 868), y = rnd(80, H - 26); if (y < top(x) + 12) continue; n++; flower(c, x, y, rnd(13, 26), ['#f1b9c6', '#c93a62', '#fff3df', '#e8952c', '#fff3df'][n % 5], ['#b45a78', '#7d1a3f', '#cda878', '#b4591c', '#cda878'][n % 5]); }
+  tuft(c, 40, 884, H - 4, 54); return c.canvas;
+}
+function grass() { // over their feet
+  seed = 83; const W = 1220, H = 90, c = sheet(W, H); for (let k = 0; k < 2; k++) tuft(c, 0, W, H - 4, 46 + k * 16); for (let i = 0; i < 26; i++) { const x = rnd(10, W - 10), y = rnd(38, 80); ink(c, line([x, H], [x, y]), 2, 0.6, '#3c7a55'); flower(c, x, y, rnd(6, 11), ['#fff3df', '#f1b9c6', '#e8952c'][i % 3], '#b4591c'); } return c.canvas;
+}
+// Skies: wet colour run into wet colour, on rough paper.
+function sky(stops, n, sun) {
+  seed = n; const W = 900, H = 1100, c = sheet(W, H), g = c.createLinearGradient(0, 0, 0, H); stops.forEach((s, i) => g.addColorStop([0, 0.32, 0.55, 1][i], s)); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  if (sun) { const [x, y, r, col] = sun, q = c.createRadialGradient(x, y, 0, x, y, r * 4.5); q.addColorStop(0, '#fffdf0'); q.addColorStop(0.2, '#fff6d8'); q.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = q; c.fillRect(0, 0, W, H); }
+  for (let i = 0; i < 46; i++) { const x = rnd(-60, W + 60), y = rnd(-40, H * 0.62), rx = rnd(70, 250), ry = rx * rnd(0.14, 0.34), light = R() < 0.6; c.filter = `blur(${rnd(3, 20)}px)`; blob(c, x, y, rx, ry, light ? '#fffaf3' : stops[i % 2], light ? rnd(0.3, 0.8) : rnd(0.3, 0.7), 22); }
+  c.filter = 'blur(1.2px)'; for (let i = 0; i < 16; i++) { const x = rnd(0, W), y = rnd(0, H), r = rnd(50, 170), p = Array.from({ length: 50 }, (_, k) => { const t = (k / 49) * 6.283, q = r * (1 + Math.sin(k * 1.7 + i) * 0.05 + rnd(-0.04, 0.04)); return [x + Math.cos(t) * q, y + Math.sin(t) * q * 0.7]; }); ink(c, p, 2.4, 0.09, stops[0]); }
+  c.filter = 'none'; if (sun) { const [x, y, r, col] = sun; disc(c, x, y, r, col, 0.8); }
+  const d = c.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) { const k = (R() - 0.5) * 9; d.data[i] += k; d.data[i + 1] += k; d.data[i + 2] += k; } c.putImageData(d, 0, 0); return c.canvas;
+}
+window.art = { far: farBank, near: nearBank, garland, hoop, seat, steps, bed, grass,
+  'sky-dawn': () => sky(['#e9b4c8', '#f8d9d3', '#fdf0e2', '#dcebe6'], 3, [640, 400, 54, '#f6a27c']),
+  'sky-day': () => sky(['#9fcfc9', '#d2e8dc', '#fbf6e6', '#d3e9df'], 5),
+  'sky-gold': () => sky(['#eebb72', '#fbdca2', '#fff3d6', '#f7e3bd'], 9, [450, 330, 74, '#f0953c']),
+  'sky-dusk': () => sky(['#b79ac9', '#efb9c4', '#fde0cb', '#ead7e2'], 15, [250, 430, 58, '#ee7f6c']) };
+</script>

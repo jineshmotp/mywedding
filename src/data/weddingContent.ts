@@ -1,17 +1,16 @@
 /*
- * SAMPLE CONTENT. The people, date, venue and phone numbers here are placeholders.
+ * The names and photographs are real. STILL SAMPLES: the date, times, venue, and everything in [brackets].
  *
  * To put in the real details, change only this file:
  *   1. `event`: date and times. Weekday, month, countdown and calendar link follow by themselves.
  *   2. `groom` and `bride`: name, parents, residence, in both `ml` and `en`.
  *   3. `venue` and `timeline`, in both languages.
  *   4. `rsvp.contacts`: real numbers. Only then set `phoneLinksLive` to true.
- *   5. `photos`: the couple's own pictures, in public/images. The first also has a 640 px copy.
+ *   5. `photos`: the couple's own pictures, in public/images. scripts/cut-photos.sh makes them.
  *      `groom` and `bride` are upright portraits (4 : 5). `gallery` can hold any number of pictures.
- *      `cut` is the same picture without its background. Make it with scripts/cut-photos.sh, or leave
- *      it out: the photograph then shows whole, in a rounded frame.
- *   6. `photos.engagement`: the three pictures there are SAMPLE DRAWINGS. Put the real engagement
- *      photographs in public/images and list them; an empty list hides that part of the gallery.
+ *      Everything but `engagement` is a drawing made from a photograph by scripts/cut-photos.sh; `drawing`
+ *      names its parts. Leave `drawing` out to show a plain photograph in a rounded frame.
+ *   6. `photos.engagement`: the pile of prints; an empty list hides it.
  *
  * The user asked for no religious symbols: keep them out of the words and the pictures.
  */
@@ -37,8 +36,8 @@ export interface TimelineEvent {
 
 export interface Photo {
   url: string;
-  /** The same picture without its background. */
-  cut?: string;
+  /** Where the parts of a drawing are (…_map.webp), so that the page can draw it line by line. */
+  drawing?: string;
   caption: string;
   width: number;
   height: number;
@@ -81,13 +80,13 @@ export interface WeddingData {
     share: string;
   };
   photos: {
-    /** The large photograph on the first screen. */
+    /** The two together, on the first screen and again on the last. */
     hero: Photo;
     groom: string;
     bride: string;
-    /** The same two without their background. */
-    groomCut?: string;
-    brideCut?: string;
+    /** Where the parts of these two drawings are. */
+    groomDrawing?: string;
+    brideDrawing?: string;
     gallery: Photo[];
     /** Shown as its own group in the gallery. Leave empty to hide it. */
     engagement: Photo[];
@@ -105,16 +104,16 @@ export interface WeddingData {
 export const weddingContent: Record<Language, WeddingData> = {
   ml: {
     groom: {
-      name: "അനന്തു",
+      name: "ജിനേഷ്",
       sub: "വരൻ",
-      parents: "ശ്രീ രാമചന്ദ്രൻ നായർ & ശ്രീമതി ഗീത",
-      residence: "പാലക്കാട്",
+      parents: "[അച്ഛന്റെയും അമ്മയുടെയും പേര്]",
+      residence: "[സ്ഥലം]",
     },
     bride: {
-      name: "ദേവിക",
+      name: "കീർത്തി",
       sub: "വധു",
-      parents: "ശ്രീ മുരളീധരൻ പിള്ള & ശ്രീമതി രാധിക",
-      residence: "തൃപ്പൂണിത്തുറ, കൊച്ചി",
+      parents: "[അച്ഛന്റെയും അമ്മയുടെയും പേര്]",
+      residence: "[സ്ഥലം]",
     },
     venue: {
       name: "കല്യാണ മണ്ഡപം",
@@ -137,7 +136,7 @@ export const weddingContent: Record<Language, WeddingData> = {
       { time: "11:30", title: "കേരളീയ സദ്യ", desc: "തൂശനിലയിൽ വിഭവസമൃദ്ധമായ സദ്യ" },
     ],
     buttons: {
-      viewInvite: "ക്ഷണക്കത്ത് കാണുക",
+      viewInvite: "ക്ഷണക്കത്ത് തുറക്കൂ",
       backToWelcome: "സ്വാഗതം",
       getDirections: "വഴി കണ്ടെത്തുക (Google\u00a0Maps)",
       addToCalendar: "കലണ്ടറിൽ കുറിക്കുക",
@@ -145,43 +144,43 @@ export const weddingContent: Record<Language, WeddingData> = {
       share: "പങ്കുവെക്കുക",
     },
     photos: {
-      hero: { url: "./images/couple_main.webp", cut: "./images/couple_main_cut.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
-      groom: "./images/groom.webp",
-      bride: "./images/bride.webp",
-      groomCut: "./images/groom_cut.webp",
-      brideCut: "./images/bride_cut.webp",
+      hero: { url: './images/couple_drawn.webp', drawing: './images/couple', caption: 'ജിനേഷും കീർത്തിയും', width: 1024, height: 1536 },
+      groom: './images/jinesh_drawn.webp',
+      bride: './images/keerthi_drawn.webp',
+      groomDrawing: './images/jinesh',
+      brideDrawing: './images/keerthi',
       gallery: [
-        { url: "./images/couple_main.webp", cut: "./images/couple_main_cut.webp", caption: "പുതിയൊരു യാത്രയുടെ തുടക്കം", width: 1160, height: 1450 },
-        { url: "./images/couple_hands2.webp", cut: "./images/couple_hands2_cut.webp", caption: "കൈകോർത്ത്", width: 1000, height: 750 },
-        { url: "./images/couple_hands.webp", cut: "./images/couple_hands_cut.webp", caption: "എന്നും ഒരുമിച്ച്", width: 1000, height: 750 },
+        { url: './images/walk_drawn.webp', drawing: './images/walk', caption: 'കൈകോർത്ത് ഒരുമിച്ച്', width: 1024, height: 1535 },
+        { url: './images/seated_drawn.webp', drawing: './images/seated', caption: 'ഒരു തറവാടിന്റെ പടിയിൽ', width: 1220, height: 1289 },
       ],
       engagement: [
-        { url: "./images/engagement_1.webp", caption: "മോതിരം മാറൽ", width: 1200, height: 896 },
-        { url: "./images/engagement_2.webp", caption: "വിവാഹനിശ്ചയ വേദി", width: 896, height: 1200 },
-        { url: "./images/engagement_3.webp", caption: "മധുരം പങ്കിടൽ", width: 896, height: 1200 },
+        { url: './images/ring_1.webp', caption: 'ഞങ്ങളുടെ മോതിരങ്ങൾ', width: 800, height: 1200 },
+        { url: './images/ring_2.webp', caption: 'മോതിരം മാറൽ', width: 1200, height: 800 },
+        { url: './images/ring_3.webp', caption: 'ആ നിമിഷം', width: 800, height: 1200 },
+        { url: './images/ring_4.webp', caption: 'പുതിയൊരു തുടക്കം', width: 800, height: 1200 },
       ],
     },
     rsvp: {
       title: "ബന്ധപ്പെടേണ്ട നമ്പറുകൾ",
       note: "താങ്കളുടെ സാന്നിധ്യം ഞങ്ങൾക്ക് ഏറെ സന്തോഷമാണ്",
       contacts: [
-        { name: "രാമചന്ദ്രൻ നായർ", phone: "+91 98470 XXXXX" },
-        { name: "മുരളീധരൻ പിള്ള", phone: "+91 94471 XXXXX" },
+        { name: "[വരന്റെ വീട്ടിൽ നിന്ന്]", phone: "+91 98470 XXXXX" },
+        { name: "[വധുവിന്റെ വീട്ടിൽ നിന്ന്]", phone: "+91 94471 XXXXX" },
       ],
     },
   },
   en: {
     groom: {
-      name: "Ananthu",
+      name: "Jinesh",
       sub: "The Groom",
-      parents: "S/o Sri. Ramachandran Nair & Smt. Geetha",
-      residence: "Palakkad",
+      parents: "[Parents’ names]",
+      residence: "[Place]",
     },
     bride: {
-      name: "Devika",
+      name: "Keerthi",
       sub: "The Bride",
-      parents: "D/o Sri. Muralidharan Pillai & Smt. Radhika",
-      residence: "Tripunithura, Kochi",
+      parents: "[Parents’ names]",
+      residence: "[Place]",
     },
     venue: {
       name: "Kalyana Mandapam",
@@ -204,7 +203,7 @@ export const weddingContent: Record<Language, WeddingData> = {
       { time: "11:30", title: "Kerala sadhya", desc: "A full feast served on a banana leaf" },
     ],
     buttons: {
-      viewInvite: "View Invitation",
+      viewInvite: "Open the invitation",
       backToWelcome: "Welcome",
       getDirections: "Get Directions (Google\u00a0Maps)",
       addToCalendar: "Save to Calendar",
@@ -212,28 +211,28 @@ export const weddingContent: Record<Language, WeddingData> = {
       share: "Share Invitation",
     },
     photos: {
-      hero: { url: "./images/couple_main.webp", cut: "./images/couple_main_cut.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
-      groom: "./images/groom.webp",
-      bride: "./images/bride.webp",
-      groomCut: "./images/groom_cut.webp",
-      brideCut: "./images/bride_cut.webp",
+      hero: { url: './images/couple_drawn.webp', drawing: './images/couple', caption: 'Jinesh and Keerthi', width: 1024, height: 1536 },
+      groom: './images/jinesh_drawn.webp',
+      bride: './images/keerthi_drawn.webp',
+      groomDrawing: './images/jinesh',
+      brideDrawing: './images/keerthi',
       gallery: [
-        { url: "./images/couple_main.webp", cut: "./images/couple_main_cut.webp", caption: "The beginning of a new journey", width: 1160, height: 1450 },
-        { url: "./images/couple_hands2.webp", cut: "./images/couple_hands2_cut.webp", caption: "Hand in hand", width: 1000, height: 750 },
-        { url: "./images/couple_hands.webp", cut: "./images/couple_hands_cut.webp", caption: "Always together", width: 1000, height: 750 },
+        { url: './images/walk_drawn.webp', drawing: './images/walk', caption: 'Hand in hand', width: 1024, height: 1535 },
+        { url: './images/seated_drawn.webp', drawing: './images/seated', caption: 'On the steps of the old house', width: 1220, height: 1289 },
       ],
       engagement: [
-        { url: "./images/engagement_1.webp", caption: "Exchange of rings", width: 1200, height: 896 },
-        { url: "./images/engagement_2.webp", caption: "The engagement stage", width: 896, height: 1200 },
-        { url: "./images/engagement_3.webp", caption: "Sharing sweets", width: 896, height: 1200 },
+        { url: './images/ring_1.webp', caption: 'Our rings', width: 800, height: 1200 },
+        { url: './images/ring_2.webp', caption: 'Exchange of rings', width: 1200, height: 800 },
+        { url: './images/ring_3.webp', caption: 'That moment', width: 800, height: 1200 },
+        { url: './images/ring_4.webp', caption: 'A new beginning', width: 800, height: 1200 },
       ],
     },
     rsvp: {
       title: "Get in touch",
       note: "Your presence will mean a great deal to us",
       contacts: [
-        { name: "Ramachandran Nair", phone: "+91 98470 XXXXX" },
-        { name: "Muralidharan Pillai", phone: "+91 94471 XXXXX" },
+        { name: "[Groom’s family]", phone: "+91 98470 XXXXX" },
+        { name: "[Bride’s family]", phone: "+91 94471 XXXXX" },
       ],
     },
   },
@@ -255,6 +254,9 @@ export const ui = {
     seconds: 'സെക്കൻഡ്',
     gallery: 'ഞങ്ങളുടെ ചിത്രങ്ങൾ',
     schedule: 'ആ ദിവസം',
+    when: 'കല്യാണം എന്നാണ്?',
+    scratch: 'സ്വർണ്ണം ചുരണ്ടി നോക്കൂ',
+    showDate: 'തീയതി കാണിക്കൂ',
     venue: 'എത്തേണ്ട സ്ഥലം',
     seeVenue: 'സ്ഥലം',
     map: 'സ്ഥലത്തിന്റെ മാപ്പ്',
@@ -277,8 +279,11 @@ export const ui = {
     hours: 'hours',
     minutes: 'minutes',
     seconds: 'seconds',
-    gallery: 'Our photographs',
+    gallery: 'Our pictures',
     schedule: 'The day',
+    when: 'When is the wedding?',
+    scratch: 'Scratch the gold to find out',
+    showDate: 'Show the date',
     venue: 'How to find us',
     seeVenue: 'Venue',
     map: 'Map of the venue',

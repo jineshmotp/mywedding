@@ -14,6 +14,7 @@ import { Closing } from './components/Closing';
 export default function App() {
   const [lang, setLang] = useState<Language>('ml');
   const [open, setOpen] = useState(false);
+  const [begun, setBegun] = useState(false);
   // On the stage every part is always on screen, so the map is fetched only when its scene is near.
   const [staged, setStaged] = useState(false);
   const [nearMap, setNearMap] = useState(false);
@@ -31,20 +32,24 @@ export default function App() {
   }, [open]);
 
   const handleOpened = useCallback(() => {
+    setBegun(true);
     setOpen(true);
     // Move keyboard and screen-reader users into the invitation once it can be reached.
     requestAnimationFrame(() => mainRef.current?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }));
   }, []);
 
+  const handleBegin = useCallback(() => setBegun(true), []);
+
   const handleClose = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     setOpen(false);
+    setBegun(false);
   }, []);
 
   return (
     <>
       <main ref={mainRef} className="invitation" inert={!open}>
-        <Stage main={mainRef} data={data} lang={lang} open={open} onStaged={setStaged} onNearMap={showMap}>
+        <Stage main={mainRef} data={data} lang={lang} open={open} begun={begun} onStaged={setStaged} onNearMap={showMap}>
           <TopBar data={data} lang={lang} onLang={setLang} onClose={handleClose} />
           <div className="opening">
             <Invite data={data} lang={lang} />
@@ -57,7 +62,7 @@ export default function App() {
           <Closing data={data} />
         </Stage>
       </main>
-      <Welcome data={data} lang={lang} onLang={setLang} open={open} onOpened={handleOpened} />
+      <Welcome data={data} lang={lang} onLang={setLang} open={open} onBegin={handleBegin} onOpened={handleOpened} />
     </>
   );
 }

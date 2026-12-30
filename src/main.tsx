@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/noto-sans-malayalam';
-import '@fontsource-variable/plus-jakarta-sans';
+import '@fontsource/manjari/400.css';
+import '@fontsource/manjari/700.css';
 import './index.css';
 import './stage.css';
 import App from './App';

@@ -1,42 +1,54 @@
 /* The invitation as one standing scene. Used only while Stage.tsx has put .is-stage on the page. */
-.is-stage .stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; background: var(--night); }
+.is-stage .stage { position: sticky; top: 0; height: 100dvh; overflow: hidden; background: var(--paper); }
 .is-stage .bar { position: absolute; inset: 0 0 auto; }
-.air, .frame, .cue, .progress { display: none; }
+.air, .land, .veil, .garland, .hoops, .worlds, .cue, .progress { display: none; }
 .is-stage :is(.air, .frame) { display: block; position: absolute; left: 0; top: 0; }
 /* The colours of the picture, spread over the whole screen. */
 .is-stage .air { inset: 0; overflow: hidden; }
-.air > canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); }
-.air::after { content: ''; position: absolute; inset: 0; background: rgb(50 11 46 / 0.72); }
+.air > div { position: absolute; inset: 0; }
 .is-stage .frame { z-index: 0; will-change: transform, width, height; }
-.frame-mat { position: absolute; inset: 0; background: #fff; outline: 10px solid #fff; outline-offset: -1px; opacity: 0; box-shadow: 0 24px 50px rgb(0 0 0 / 0.45); }
+.frame-mat { position: absolute; inset: 0; background: #fff; outline: 10px solid #fff; outline-offset: -1px; opacity: 0; box-shadow: 0 20px 44px rgb(54 17 47 / 0.3); }
 .frame-view { position: absolute; inset: 0; overflow: hidden; contain: strict; border-radius: inherit; }
 .frame-view > * { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 /* Each picture is its own layer, so a change of size or strength is left to the graphics chip. */
-.frame-view > *, .air > canvas { will-change: opacity; }
+.frame-view > *, .air > div { will-change: opacity; }
 .is-stage .is-on :is(h1, h2, h3, p, li) { will-change: transform, opacity; }
 .frame-shade { z-index: 1; opacity: 0; background: linear-gradient(transparent 26%, rgb(31 11 29 / 0.62) 48%, rgb(31 11 29 / 0.88) 68%, rgb(31 11 29 / 0.97)); }
-/* While the first screen is up, its own photograph is the one that moves. */
-.invitation[inert] .frame { visibility: hidden !important; }
-.is-stage .progress { display: block; position: absolute; z-index: 6; left: 0; top: 0; width: 100%; height: 4px; background: var(--gold); transform-origin: 0 0; }
+.is-stage .progress { display: block; position: absolute; z-index: 6; left: 0; top: 0; width: 100%; height: 4px; background: linear-gradient(90deg, var(--plum), var(--accent)); transform-origin: 0 0; }
+/* The gold hoop that goes along, and the worlds one walks into through it. */
+.is-stage :is(.hoops, .worlds) { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hoops img { position: absolute; left: 0; top: 0; width: min(150vmin, 760px); height: auto; max-width: none; visibility: hidden; will-change: transform; }
+.world, .world > div { position: absolute; inset: 0; }
+.world { visibility: hidden; }
+.world > div { transform-origin: 0 0; will-change: transform; }
+.spot { position: absolute; }
+.spot > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* A nudge to begin scrolling; it leaves with the first scene. */
-.is-stage .cue { position: absolute; z-index: 2; right: 26px; bottom: 26px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; color: var(--night); background: var(--gold); pointer-events: none; }
+.is-stage .cue { position: absolute; z-index: 2; right: 26px; bottom: 26px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; color: var(--paper); background: var(--accent); pointer-events: none; }
 .cue svg { animation: cue 1.6s ease-in-out infinite; }
 @keyframes cue { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
 
 .is-stage :where(.opening, .people article, .album, .engagement, .date, .schedule, .venue, .closing) {
   position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; background: none; pointer-events: none; overflow: visible;
 }
+/* While the stage is measured. */
+.is-measured .stage :is(h1, h2, h3, p, li, address, a, .invite-words, .person) { transform: none !important; }
 .is-stage .gallery, .is-stage .people { display: contents; }
 .is-stage .is-on { pointer-events: auto; }
 /* The frame shows the pictures; these stay for tapping, reading aloud and the keyboard. */
-.is-stage :is(.portrait, .gallery-row button, .day, .schedule-line, .venue-map) { background: none; }
-.is-stage :is(.portrait img, .gallery-row img) { opacity: 0; }
+.is-stage :is(.portrait img, .gallery-row img) { display: none; }
+.is-stage :is(.portrait, .gallery-row button, .schedule-line) { background: none; }
+.is-stage .venue-map { background: #ece2e2; }
 
 .is-stage { --top: calc(max(12px, env(safe-area-inset-top)) + 62px); }
 .is-stage .invite { height: 100%; display: flex; flex-direction: column; padding: var(--top) 0 max(3svh, env(safe-area-inset-bottom)); }
 .is-stage .invite > :not(.invite-slot) { margin-inline: var(--edge); }
-.is-stage .invite h1 { font-size: min(7.4vw, 4.5svh); }
-.is-stage .invite-words { padding-right: 58px; margin-top: 1.2svh; font-size: min(0.95rem, 2.2svh); }
+/* Safari cuts a moving line at its box, and the last sign of ജിനേഷ് reaches past it. */
+.is-stage :is(h1, h2) { padding-inline-end: 0.25em; }
+.is-stage .date-title { padding-inline: 0.25em; }
+.is-stage .invite h1 { font-size: min(9.8vw, 7svh); }
+.is-stage .invite-kicker { font-size: min(0.98rem, 2.4svh); }
+.is-stage .invite-words { padding-right: 74px; margin-top: 1.2svh; font-size: min(0.95rem, 2.2svh); }
 .is-stage .invite-lead { margin-bottom: 0.7svh !important; }
 .is-stage .invite-lead .scroll-reveal-text { font-size: min(1.05rem, 2.4svh); }
 .is-stage .invite-slot { display: block; order: -1; flex: 1; min-height: 0; margin: 0 14px 2.4svh; border-radius: var(--round); --focus: 50% 17%; }
@@ -56,13 +68,12 @@
 .is-stage .prints { align-self: center; width: min(66vw, 340px, 40svh); --focus: 50% 50%; }
 
 .is-stage .date { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: var(--top) var(--edge) 20px; }
-.is-stage .date .status { width: 100%; margin: 2.4svh 0 3svh; }
+.is-stage .date .status { width: 100%; display: grid; justify-items: center; }
 
 .is-stage .schedule { display: flex; flex-direction: column; padding: var(--top) var(--edge) 3svh; }
 .is-stage .schedule-list { flex: 1; min-height: 0; margin-top: 1svh; }
 .is-stage .schedule ol { height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; }
 .is-stage .schedule li { padding-block: 0.6svh; }
-.is-stage .schedule li::before { top: 0.5em; }
 .is-stage .schedule h3 { font-size: min(1.3rem, 3.2svh); }
 
 .is-stage .venue { display: flex; flex-direction: column; padding-top: var(--top); }
@@ -78,7 +89,8 @@
   .is-stage :is(.album, .schedule, .venue, .engagement) h2 { font-size: min(3.6rem, 4vw); }
   .is-stage .invite { justify-content: center; padding: 96px 0 40px; }
   .is-stage .invite > :not(.invite-slot) { width: 42vw; margin-right: 0; }
-  .is-stage .invite h1 { font-size: min(4.2vw, 9svh); }
+  .is-stage .invite h1 { font-size: min(4.3vw, 11svh); }
+  .is-stage .invite-kicker { font-size: 1.15rem; }
   .is-stage .invite-words { padding: 0; margin-top: 3svh; }
   .is-stage .invite-slot { position: absolute; top: 0; right: 0; bottom: 0; width: calc(50vw - 40px); margin: 20px; --focus: 50% 12%; }
   .is-stage .cue { right: calc(25vw - 25px); bottom: 44px; }
@@ -97,12 +109,12 @@
   .is-stage .engagement-words { align-self: center; }
   .is-stage .prints { width: min(32vw, 60svh); }
 
-  .is-stage .date { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0 6vw; justify-items: start; text-align: left; padding: 60px var(--edge) 20px; }
-  .is-stage .date h2 { display: contents; }
-  .is-stage .day { grid-row: 1 / 3; width: min(38vw, 62svh); font-size: min(21vw, 34svh); }
-  .is-stage .month { align-self: end; margin: 0; }
-  .is-stage .date-more { justify-items: start; align-self: start; }
-  .is-stage .date .status { justify-items: start; }
+  .is-stage .date { display: grid; grid-template: auto auto / auto minmax(0, 30rem); align-content: center; justify-content: center; gap: 3svh 6vw; justify-items: start; text-align: left; padding: 60px var(--edge) 20px; }
+  .is-stage .date-title { align-self: end; }
+  .is-stage .day { grid-area: 1 / 1 / 3 / 2; width: min(36vw, 62svh); margin: 0; }
+  .is-stage .day-text { font-size: min(1.5rem, 3.6svh); text-align: center; }
+  .is-stage .day-text strong { font-size: min(11rem, 26svh); }
+  .is-stage .date-more, .is-stage .date-more > *, .is-stage .date .status { justify-items: start; }
 
   .is-stage .schedule { flex-direction: row; align-items: center; padding: 100px var(--edge) 40px; }
   .is-stage .schedule-head { flex: none; width: 34vw; }
@@ -119,8 +131,8 @@
 }
 
 @media (max-width: 899px) and (max-height: 640px) {
-  .is-stage .day { width: 20svh; min-width: 0; font-size: 12.5svh; border-radius: 24px; }
-  .is-stage .date .status { margin: 1.4svh 0 2svh; }
+  .is-stage .day { width: 32svh; min-width: 0; margin: 1.4svh auto; }
+  .is-stage .date-title { font-size: 1.5rem; }
   .is-stage .date { padding-bottom: 10px; }
 }
 @media (max-width: 899px) and (max-height: 700px) {
@@ -133,18 +145,69 @@
 .is-stage figure.is-wide { align-self: center; width: 100%; max-height: 100%; aspect-ratio: 4 / 3; }
 .is-stage .is-cut img { object-fit: contain; object-position: 50% 100%; }
 @media (max-width: 899px), (max-aspect-ratio: 1/1) {
-  .is-stage .invite-slot.is-cut { margin-bottom: -2.4svh; }
-  .is-stage .portrait.is-cut { inset: var(--top) 0 27svh; }
-  .is-stage .album:has(.is-cut) .gallery-row { flex: 0 1 56svh; margin-block: auto; }
-  .is-stage figure.is-cut figcaption { left: 50%; bottom: 0; translate: -50% 0; width: max-content; }
-  .is-stage .closing-slot.is-cut { margin-bottom: -1.5svh; }
+  .is-stage .invite-slot.is-cut { margin-bottom: 3.4svh; }
+  .is-stage .portrait.is-cut { inset: calc(var(--top) + 1svh) 0 29svh; }
+  /* On a low screen the name takes a fixed room, so the picture ends well above it. */
+  .is-stage .people .portrait.is-cut { bottom: max(29svh, 218px); }
+  .is-stage .album:has(.is-cut) .gallery-row { flex: 0 1 66svh; margin-block: auto; }
+  .is-stage .countdown > div { background: rgb(255 250 244 / 0.9); }
+  /* Words stay clear of the trees and fireworks behind them. */
+  .is-stage :is(.schedule li, .engagement-words p, .venue address, .date .status) { text-shadow: 0 0 6px rgb(255 248 240 / 0.95), 0 0 12px rgb(255 248 240 / 0.9), 0 0 18px rgb(255 248 240 / 0.8); }
+  .is-stage figure.is-cut figcaption { left: 50%; bottom: -6svh; translate: -50% 0; width: max-content; }
+  .is-stage .closing > .closing-slot.is-cut { margin-bottom: 6svh; }
+  @media (max-height: 640px) { .is-stage .closing > .closing-slot.is-cut { margin-bottom: 4svh; } }
 }
 @media (min-width: 900px) and (min-aspect-ratio: 1/1) {
-  .is-stage .invite-slot.is-cut { inset: 12svh 3vw 0 auto; width: 46vw; margin: 0; }
-  .is-stage .people article .portrait.is-cut { inset: 14svh auto 0 3vw; width: 46vw; }
-  .is-stage .people article + article .portrait.is-cut { inset: 14svh 3vw 0 auto; }
-  .is-stage .album:has(.is-cut) .gallery-row { padding: 12svh 4vw 4svh 0; }
-  .is-stage figure.is-cut figcaption { left: 50%; bottom: 0; translate: -50% 0; width: max-content; }
-  .is-stage .closing > .closing-slot.is-cut { inset: 12svh 3vw 0 auto; width: 46vw; }
+  .is-stage .invite-slot.is-cut { inset: 9svh 3vw 9svh auto; width: 46vw; margin: 0; }
+  .is-stage .date-title { padding-inline-start: 0; }
+  .is-stage .people article .portrait.is-cut { inset: max(9svh, var(--top) + 6px) auto 9svh 3vw; width: 46vw; }
+  .is-stage .people article + article .portrait.is-cut { inset: max(9svh, var(--top) + 6px) 3vw 9svh auto; }
+  .is-stage .album:has(.is-cut) .gallery-row { padding: 10svh 4vw 9svh 0; }
+  .is-stage figure.is-cut figcaption { left: 50%; bottom: -6svh; translate: -50% 0; width: max-content; }
+  .is-stage .closing > .closing-slot.is-cut { inset: 12svh 3vw 9svh auto; width: 46vw; }
   .is-stage .invite-slot.is-cut ~ .cue { right: 40px; }
 }
+
+/* ---------- the country behind it: one long drawing that passes by as the page is scrolled ---------- */
+.is-stage .land { --tall: 62svh; display: block; position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
+.land img { position: absolute; left: 0; max-width: none; will-change: transform; }
+/* The bank of the river lies on the line that .land stands on. */
+.land-near { width: auto; height: var(--tall); top: calc(var(--tall) * -0.7); }
+.land-far { width: auto; height: calc(var(--tall) * 0.74); top: calc(var(--tall) * -0.59); }
+/* The water thins into plain paper under the words. */
+.land::after { content: ''; position: absolute; inset: 1.4svh 0 auto; height: 100svh; background: linear-gradient(rgb(255 250 243 / 0), rgb(255 250 243 / 0.84) 9svh); }
+.is-stage .garland { display: block; position: absolute; z-index: 0; top: 0; left: -14px; width: min(33vw, 170px); height: auto; max-width: none; transform-origin: 50% 0; pointer-events: none; }
+.is-stage .garland.is-right { left: auto; right: -14px; scale: -1 1; }
+.garland { animation: sway 7s ease-in-out infinite alternate; }
+.garland.is-right { animation-delay: -3.4s; }
+@keyframes sway { from { rotate: -1.1deg; } to { rotate: 1.3deg; } }
+@media (max-width: 899px) and (min-height: 700px), (max-aspect-ratio: 1/1) and (min-height: 700px) {
+  /* Room for the elephants under the hours of the day. */
+  .is-stage .schedule { padding-bottom: 27svh; }
+  .is-stage .day { width: min(62vw, 32svh); margin-block: 1.8svh; }
+  .is-stage .date { justify-content: flex-start; padding-top: calc(var(--top) + 2svh); }
+}
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .is-stage .land { --tall: 88svh; }
+  .is-stage .garland { width: min(17vw, 300px); }
+  .land::after { inset-block-start: 3svh; }
+  /* A breath of paper behind the words; it moves to whichever side they stand on. */
+  .is-stage .veil { display: block; position: absolute; left: -6vw; top: 4svh; width: 60vw; height: 88svh; pointer-events: none; background: radial-gradient(closest-side, rgb(255 250 243 / 0.94), rgb(255 250 243 / 0.8) 50%, rgb(255 250 243 / 0)); }
+  /* The elephants stand below the hours and the date. */
+  .is-stage .schedule { padding-bottom: 35svh; }
+  .is-stage .schedule li { padding-block: 0; }
+  .is-stage .schedule h3 { font-size: min(1.5rem, 3.6svh); }
+  .is-stage .schedule li p { font-size: min(0.95rem, 2.3svh); }
+  .is-stage .day { width: min(34vw, 50svh); }
+  .is-stage .date { padding-bottom: 20svh; }
+  .is-stage .people .person { width: fit-content; min-width: 34vw; margin-left: 54vw; padding-inline: 1vw; }
+  .is-stage .people article + article .person { margin-left: var(--edge); }
+}
+
+/* As an ordinary page, the same country stands between the parts. */
+.invitation:not(.is-stage) { background: url(/images/sky_dawn.webp) 50% 0 / max(100%, 900px) auto no-repeat, var(--paper); }
+.invitation:not(.is-stage) :is(.people, .gallery, .date, .closing)::before { content: ''; display: block; grid-column: 1 / -1; width: 100vw; margin-inline: calc(50% - 50vw); height: 240px; background: url(/images/near.webp) 8% 0 / auto 100% repeat-x; }
+.invitation:not(.is-stage) .gallery::before { background-position-x: 42%; }
+.invitation:not(.is-stage) .date::before { background-position-x: 74%; }
+.invitation:not(.is-stage) .closing::before { background-position-x: 95%; }
+.invitation:not(.is-stage) .gallery-row { max-width: 860px; margin-inline: auto; }

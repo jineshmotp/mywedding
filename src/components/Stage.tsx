@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefO
 import { ArrowDown } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { makePen, type Pen } from '../lib/pen';
 import type { WeddingData } from '../data/weddingContent';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -10,7 +11,12 @@ gsap.registerPlugin(ScrollTrigger);
 const REST = 0.42;
 const CHANGE = 1;
 /** Screen heights scrolled for one unit of that time. */
-const PACE = 0.62;
+const PACE = 0.72;
+/** How far one walks from one scene to the next, and how far the hoop stands behind the people; they stand at 1. */
+const WALK = 1.6;
+const BEHIND = 1.15;
+/** The gold line of hoop.webp lies this far from its middle, as a share of its width. */
+const HOOP = 0.43;
 
 interface Scene {
   /** The part of the page that belongs to this scene. */
@@ -19,35 +25,66 @@ interface Scene {
   slot: HTMLElement;
   /** A picture's address, or a plain colour. */
   fill: string;
-  /** The picture has no background of its own: it stands free in the page's. */
-  cut: boolean;
+  /** The parts of a drawing, which the page then draws by itself, standing free in the landscape. */
+  drawing?: string;
+  pen?: Pen;
   arrive: Element[];
   leave: Element[];
-  /** The picture whose colours fill the screen behind the scene. */
+  /** The sky of the scene; the day passes as the page is scrolled. */
   air: string;
+  /** Where the river bank lies, as a share of the screen's height: on a phone, on a wide screen, on a small phone. */
+  ground: [number, number, number?];
+  /** Words stand at the top, so the flowers on that side are drawn up. */
+  titled?: boolean;
+  /** How far to the right its words begin on a wide screen, in hundredths of the width. */
+  right?: number;
   /** Something real that takes over from the frame once it has arrived. */
   handOver?: HTMLElement;
   print?: boolean;
 }
 
+interface Circle {
+  x: number;
+  y: number;
+  r: number;
+}
+
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const part = (t: number, from: number, to: number) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+const walk = gsap.parseEase('sine.inOut');
+const glide = gsap.parseEase('power2.inOut');
+const circle = ({ x, y, r }: Circle) => `circle(${Math.max(0, r).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
+
 const isPicture = (fill: string) => fill.startsWith('./') || fill.startsWith('http');
+
+const AIR = {
+  dawn: 'url(./images/sky_dawn.webp) 50% 0 / cover',
+  day: 'url(./images/sky_day.webp) 50% 0 / cover',
+  gold: 'url(./images/sky_gold.webp) 50% 0 / cover',
+  dusk: 'url(./images/sky_dusk.webp) 50% 0 / cover',
+};
 
 function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
   const one = (selector: string, from: ParentNode = page) => from.querySelector<HTMLElement>(selector);
   const all = (selector: string, from: ParentNode = page) => [...from.querySelectorAll<HTMLElement>(selector)];
   const scenes: Scene[] = [];
   const add = (el: HTMLElement | null, slot: HTMLElement | null, whole: string, arrive: Element[], more: Partial<Scene> = {}) => {
-    const cut = more.fill !== undefined;
-    const air = isPicture(whole) ? whole : (scenes[scenes.length - 1]?.air ?? data.photos.hero.url);
-    if (el && slot) scenes.push({ el, slot, arrive, leave: arrive, air, ...more, cut, fill: more.fill ?? whole });
+    if (el && slot) scenes.push({ el, slot, fill: whole, arrive, leave: arrive, air: AIR.dusk, ground: [0.96, 0.86], ...more });
   };
 
-  const { hero, groom, groomCut, bride, brideCut } = data.photos;
+  const { hero, groom, groomDrawing, bride, brideDrawing } = data.photos;
 
-  add(one('.opening'), one('.invite-slot'), hero.url, all('.invite h1, .invite-words'), { fill: hero.cut });
+  add(one('.opening'), one('.invite-slot'), hero.url, all('.invite-kicker, .invite h1, .invite-words'), {
+    drawing: hero.drawing,
+    air: AIR.dawn,
+    ground: [0.6, 0.86],
+  });
   all('.people article').forEach((person, i) => {
     add(person, one('.portrait', person), i ? bride : groom, all('.person-role, .person h2, .person p:not(.person-role)', person), {
-      fill: i ? brideCut : groomCut,
+      drawing: i ? brideDrawing : groomDrawing,
+      air: i ? AIR.day : AIR.dawn,
+      ground: [0.68, 0.86],
+      right: i ? 0 : 50,
     });
   });
   const title = all('.album h2');
@@ -55,7 +92,10 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
   figures.forEach((figure, i) => {
     const caption = all('figcaption', figure);
     add(figure, figure, data.photos.gallery[i].url, i ? caption : [...title, ...caption], {
-      fill: data.photos.gallery[i].cut,
+      drawing: data.photos.gallery[i].drawing,
+      air: AIR.day,
+      ground: [0.8, 0.86],
+      titled: true,
       leave: i === figures.length - 1 ? [...title, ...caption] : caption,
     });
   });
@@ -63,12 +103,18 @@ function listScenes(page: HTMLElement, data: WeddingData): Scene[] {
     add(one('.engagement'), one('.prints'), data.photos.engagement[0].url, all('.engagement-words > *'), {
       handOver: one('.prints') ?? undefined,
       print: true,
+      air: AIR.gold,
+      ground: [0.9, 0.86],
+      titled: true,
     });
   }
-  add(one('.date'), one('.day'), '#ffb94a', all('.day span, .month, .date-time, .date .status, .calendar'));
-  add(one('.schedule'), one('.schedule-line'), '#ffb94a', all('.schedule h2, .schedule li'));
-  add(one('.venue'), one('.venue-map'), '#3a1c36', all('.venue h2, .venue-name, .venue address, .directions'), { handOver: one('.venue-map') ?? undefined });
-  add(one('.closing'), one('.closing-slot'), hero.url, all('.contacts h2, .contacts > p, .contacts li, .farewell'), { fill: hero.cut });
+  add(one('.date'), one('.day'), 'var(--day-cover)', all('.date-title, .date-more'), { air: AIR.gold, handOver: one('.day') ?? undefined, right: 46, ground: [0.96, 0.98, 1.62] });
+  add(one('.schedule'), one('.schedule-line'), 'var(--lace)', all('.schedule h2, .schedule li'), { titled: true, right: 32, ground: [0.96, 0.98, 1.62] });
+  add(one('.venue'), one('.venue-map'), '#e4d5dc', all('.venue h2, .venue-name, .venue address, .directions'), { handOver: one('.venue-map') ?? undefined, titled: true });
+  add(one('.closing'), one('.closing-slot'), hero.url, all('.contacts h2, .contacts > p, .contacts li, .farewell'), {
+    drawing: hero.drawing,
+    ground: [0.47, 0.86, 0.34],
+  });
   return scenes;
 }
 
@@ -98,6 +144,8 @@ interface Props {
   data: WeddingData;
   lang: string;
   open: boolean;
+  /** The curtain has begun to part: the first drawing may start. */
+  begun: boolean;
   /** Told whether the page is a stage, and when the map is about to be needed. */
   onStaged: (staged: boolean) => void;
   onNearMap: () => void;
@@ -105,18 +153,24 @@ interface Props {
 }
 
 /**
- * The invitation as one continuous scene. The page stands still while it is scrolled, and a single
- * frame carries the whole story: each picture softens into the next, the frame grows, shrinks and moves
- * to its new place, turns into the date, the day, the map and the last page.
+ * The invitation as one unbroken walk. A gold hoop with flowers goes along: the visitor walks past the
+ * couple and through the hoop behind them, and the next scene already stands inside it. Behind the ring
+ * photographs the same hoop becomes the rim of the date, holds the lace of the day, opens the map and
+ * comes back to stand behind the couple.
  *
  * With reduced motion, on very low screens, or when a scene would not fit, the same content is
  * an ordinary page that scrolls.
  */
-export function Stage({ main, data, lang, open, onStaged, onNearMap, children }: Props) {
+export function Stage({ main, data, lang, open, begun, onStaged, onNearMap, children }: Props) {
   const track = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const air = useRef<HTMLDivElement>(null);
+  const land = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const worlds = useRef<HTMLDivElement>(null);
+  const hoops = useRef<HTMLDivElement>(null);
+  const firstPen = useRef<Pen | null>(null);
+  const started = useRef(begun);
   const tell = useRef({ onStaged, onNearMap });
   const [drawing, setDrawing] = useState(false);
   tell.current = { onStaged, onNearMap };
@@ -128,6 +182,12 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
   }, []);
 
   useEffect(() => {
+    started.current = begun;
+    if (begun) firstPen.current?.to(1);
+    else firstPen.current?.now(0);
+  }, [begun]);
+
+  useEffect(() => {
     if (open) ScrollTrigger.refresh();
   }, [open]);
 
@@ -137,7 +197,10 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
     const box = stage.current;
     const holder = frame.current;
     const sky = air.current;
-    if (!drawing || !page || !long || !box || !holder || !sky) return;
+    const ground = land.current;
+    const stand = worlds.current;
+    const rings = hoops.current;
+    if (!drawing || !page || !long || !box || !holder || !sky || !ground || !stand || !rings) return;
 
     const mm = gsap.matchMedia();
     mm.add('(prefers-reduced-motion: no-preference) and (min-height: 480px)', () => {
@@ -147,11 +210,19 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
       let total = 1;
       let current = -1;
       let sizes = '';
+      // The drawings outlive a new measuring, as when a phone's address bar folds away: nobody is drawn twice.
+      const pens = new Map<string, Pen>();
+      let progress = 0;
 
       const clear = () => {
         context?.revert();
         context = undefined;
+        firstPen.current = null;
         holder.replaceChildren();
+        stand.querySelectorAll('.world:not(.is-frame)').forEach(world => world.remove());
+        stand.querySelectorAll('.is-frame, .is-frame > div').forEach(el => el.removeAttribute('style'));
+        scenes.forEach(scene => scene.handOver?.removeAttribute('style'));
+        ground.removeAttribute('style');
         sky.replaceChildren();
         holder.removeAttribute('style');
         long.style.height = '';
@@ -164,12 +235,13 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
         const base = box.getBoundingClientRect();
         return scenes.map(({ slot }) => {
           const r = slot.getBoundingClientRect();
+          const radius = getComputedStyle(slot).borderTopLeftRadius;
           return {
             x: r.left - base.left,
             y: r.top - base.top,
             width: r.width,
             height: r.height,
-            borderRadius: parseFloat(getComputedStyle(slot).borderTopLeftRadius) || 0,
+            borderRadius: radius.endsWith('%') ? (parseFloat(radius) / 100) * r.width : parseFloat(radius) || 0,
           };
         });
       };
@@ -181,22 +253,28 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
         if (index === current) return;
         current = index;
         scenes.forEach((scene, i) => scene.el.classList.toggle('is-on', i === index));
+        // The parts of a drawing are fetched a little before its scene.
+        scenes.slice(index, index + 2).forEach(scene => scene.pen?.load());
         if (index >= scenes.length - 2) tell.current.onNearMap();
       };
 
-      // Fetch the map while the page rests, so that it never holds up a change of scene.
+      // Fetch the map, and the drawings further on, while the page rests, so that it never holds up a change of scene.
       const onRest = () => {
+        if (context) scenes.slice(current, current + 4).forEach(scene => scene.pen?.load());
         if (context && current >= scenes.length - 6) tell.current.onNearMap();
       };
 
       const build = () => {
         const keep = window.scrollY;
+        const share = context ? progress : null;
         clear();
         scenes = listScenes(page, data);
-        page.classList.add('is-stage');
+        // Words may be on their way in while this is measured; count them where they will rest.
+        page.classList.add('is-stage', 'is-measured');
         const fits = scenes.every(
           ({ el, slot }) => el.scrollHeight <= box.clientHeight + 2 && el.scrollWidth <= box.clientWidth + 2 && slot.offsetHeight >= 70,
         );
+        page.classList.remove('is-measured');
         if (!fits) {
           clear();
           tell.current.onStaged(false);
@@ -208,6 +286,8 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
         centres = scenes.map((_, i) => i * (REST + CHANGE) + REST / 2);
         long.style.height = `calc(100dvh + ${(total * PACE * 100).toFixed(1)}svh)`;
 
+        let render: (time: number) => void = () => {};
+        let tl = gsap.timeline({ paused: true });
         context = gsap.context(() => {
           const mat = document.createElement('div');
           mat.className = 'frame-mat';
@@ -219,17 +299,20 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
           holder.append(mat, view);
           const shadeOf = (slot: HTMLElement) => Number(getComputedStyle(slot).getPropertyValue('--shade')) || 0;
           gsap.set(shade, { opacity: shadeOf(scenes[0].slot) });
-          let glow = blurred(scenes[0].air);
-          sky.append(glow);
+          const light = (colours: string) => {
+            const el = document.createElement('div');
+            el.style.background = colours;
+            return el;
+          };
 
-          // A cut-out is always shown whole; a full photograph fills its frame.
-          const place = (el: HTMLElement, slot: HTMLElement, cut: boolean) => {
-            el.style.objectFit = cut ? 'contain' : 'cover';
+          const place = (el: HTMLElement, slot: HTMLElement) => {
+            el.style.objectFit = 'cover';
             el.style.objectPosition = getComputedStyle(slot).getPropertyValue('--focus') || '50% 20%';
             view.append(el);
             return el;
           };
-          const layer = ({ fill, slot, cut }: Scene) => {
+          const layer = (scene: Scene) => {
+            const { fill, slot } = scene;
             let el: HTMLElement;
             if (isPicture(fill)) {
               const img = new Image();
@@ -240,13 +323,213 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
               el = document.createElement('div');
               el.style.background = fill;
             }
-            return place(el, slot, cut);
+            return place(el, slot);
           };
-          const soft = ({ fill, slot, cut }: Scene) => place(blurred(fill), slot, cut);
+          const soft = ({ fill, slot }: Scene) => place(blurred(fill), slot);
+          const wide = box.clientWidth >= 900 && box.clientWidth >= box.clientHeight ? 1 : 0;
+          const W = box.clientWidth;
+          const H = box.clientHeight;
+          // Drawn people stand on the bank: it follows them.
+          const banks = scenes.map((scene, i) =>
+            scene.drawing
+              ? places[i].y + places[i].height + H * 0.012
+              : ((!wide && H < 700 && scene.ground[2]) || scene.ground[wide]) * H,
+          );
 
-          const tl = gsap.timeline({
+          // Every drawing has a world of its own; the frame has one for all the scenes it serves.
+          const frameWorld = stand.querySelector<HTMLElement>('.is-frame')!;
+          const bodies = scenes.map((scene, i) => {
+            if (!scene.drawing) return frameWorld;
+            const world = document.createElement('div');
+            world.className = 'world';
+            const body = document.createElement('div');
+            const spot = document.createElement('div');
+            spot.className = 'spot';
+            Object.assign(spot.style, { left: `${places[i].x}px`, top: `${places[i].y}px`, width: `${places[i].width}px`, height: `${places[i].height}px` });
+            const name = `${i} ${scene.fill}`;
+            scene.pen = pens.get(name) ?? makePen(scene.drawing, scene.fill);
+            pens.set(name, scene.pen);
+            scene.pen.el.style.objectFit = 'contain';
+            scene.pen.el.style.objectPosition = getComputedStyle(scene.slot).getPropertyValue('--focus') || '50% 100%';
+            spot.append(scene.pen.el);
+            body.append(spot);
+            world.append(body);
+            stand.append(world);
+            return world;
+          });
+          // One sky for scenes that share it.
+          const skies: HTMLElement[] = [];
+          scenes.forEach((scene, i) => {
+            if (i && scene.air === scenes[i - 1].air) return void skies.push(skies[i - 1]);
+            const next = light(scene.air);
+            sky.append(next);
+            skies.push(next);
+          });
+
+          /** Where the hoop stands in each scene. */
+          const shapes = [data.photos.hero, { width: 924, height: 1536 }, { width: 1024, height: 1536 }];
+          const mapAt = scenes.findIndex(scene => scene.el.id === 'venue');
+          const hoopOf = (scene: Scene, i: number): Circle => {
+            const { x, y, width, height } = places[i];
+            const middle = x + width / 2;
+            if (scene.drawing) {
+              const size = shapes[i] ?? (i === scenes.length - 1 ? data.photos.hero : data.photos.gallery[i - 3]);
+              const tall = Math.min(height, (width * size.height) / size.width);
+              const r = Math.min(W * (wide ? 0.27 : 0.45), tall * 0.45);
+              return { x: middle, y: y + height - H * 0.004 - r, r };
+            }
+            if (scene.print) {
+              const r = Math.min(W * (wide ? 0.27 : 0.455), height * 0.56);
+              return { x: middle, y: y + height * 0.53, r };
+            }
+            if (width < 60) return { x: middle, y: y + 3, r: wide ? 24 : 16 };
+            if (i === mapAt) {
+              // So wide that it has left the screen.
+              const cy = y + height / 2;
+              return { x: middle, y: cy, r: Math.hypot(Math.max(middle, W - middle), Math.max(cy, H - cy)) * 1.12 };
+            }
+            return { x: middle, y: y + height / 2, r: (width / 2) * 1.035 };
+          };
+          const poses = scenes.map(hoopOf);
+          const [hoopA, hoopB] = [...rings.children] as HTMLElement[];
+          const hoopWidth = hoopA.offsetWidth;
+          const putHoop = (el: HTMLElement, at: Circle | null, turn = 0) => {
+            el.style.visibility = at ? 'visible' : 'hidden';
+            if (!at) return;
+            const s = at.r / (hoopWidth * HOOP);
+            el.style.transform = `translate(${(at.x - hoopWidth / 2).toFixed(2)}px, ${(at.y - hoopWidth / 2).toFixed(2)}px) scale(${s.toFixed(4)}) rotate(${turn.toFixed(2)}deg)`;
+          };
+          /** Puts a scene's people at another distance: `size` times as large, their feet at x, y. */
+          const putBody = (i: number, size: number, x: number, y: number) => {
+            const feet = { x: places[i].x + places[i].width / 2, y: places[i].y + places[i].height };
+            (bodies[i].firstElementChild as HTMLElement).style.transform =
+              size === 1 ? 'none' : `translate(${(x - size * feet.x).toFixed(2)}px, ${(y - size * feet.y).toFixed(2)}px) scale(${size.toFixed(4)})`;
+          };
+          const map = mapAt >= 0 ? scenes[mapAt].handOver : undefined;
+          const openMap = (at: Circle | null, strength: number) => {
+            if (!map) return;
+            map.style.opacity = strength.toFixed(3);
+            map.style.clipPath = at ? circle({ x: at.x - places[mapAt].x, y: at.y - places[mapAt].y, r: at.r * 0.98 }) : 'none';
+          };
+
+          /** The whole stage at one moment of the walk. Everything follows from the time alone, so it runs back as well. */
+          render = (time: number) => {
+            const i = Math.min(scenes.length - 2, Math.max(0, Math.floor((time - REST) / (REST + CHANGE))));
+            const t = part(time, REST + i * (REST + CHANGE), REST + i * (REST + CHANGE) + CHANGE);
+            const next = i + 1;
+            const from = poses[i];
+            const to = poses[next];
+            const through = Boolean(scenes[i].drawing);
+            const back = i === mapAt;
+            const e = through ? walk(t) : glide(part(t, 0.07, 0.93));
+            const bank = mix(banks[i], banks[next], through ? e : glide(part(t, 0.05, 0.95)));
+            ground.style.transform = `translateY(${bank.toFixed(1)}px)`;
+
+            const seen = new Set<HTMLElement>();
+            const show = (n: number) => {
+              seen.add(bodies[n]);
+              bodies[n].style.visibility = 'visible';
+            };
+            let clip: Circle | null = null;
+            openMap(null, back && t < 1 ? 1 : next === mapAt && t === 1 ? 1 : 0);
+            putHoop(hoopB, null);
+
+            if (t === 0 || t === 1) {
+              const n = t ? next : i;
+              show(n);
+              if (scenes[n].drawing || scenes[n].print) putBody(n, 1, 0, 0);
+              bodies[n].style.clipPath = 'none';
+              putHoop(hoopA, n === mapAt ? null : poses[n]);
+            } else if (through) {
+              // Past the people, through the hoop: nearer things grow faster, all from the same eye.
+              const far = H * 0.04;
+              const gone = WALK * e;
+              const left = WALK * (1 - e);
+              const near = gone < 0.92 ? 1 / (1 - gone) : 0;
+              const hoop = gone < BEHIND * 0.93 ? BEHIND / (BEHIND - gone) : 0;
+              const x = mix(from.x, mix(W / 2, to.x, e), e);
+              const horizon = bank - far;
+              const base = from.y + from.r - (banks[i] - far);
+              if (hoop) clip = { x, y: horizon + (base - from.r) * hoop, r: from.r * hoop };
+              putHoop(hoopA, clip);
+              if (near) {
+                const feet = places[i].y + places[i].height - (banks[i] - far);
+                const side = (wide ? places[i].x + places[i].width / 2 > W / 2 : i % 2 === 0) ? 1 : -1;
+                show(i);
+                bodies[i].style.clipPath = 'none';
+                bodies[i].style.zIndex = '2';
+                putBody(i, near, from.x + side * places[i].width * 1.9 * e * near, horizon + feet * near);
+              }
+              const size = 1 / (1 + left);
+              const feet = places[next].y + places[next].height - (banks[next] - far);
+              const nx = mix(x, to.x, e);
+              show(next);
+              bodies[next].style.zIndex = '1';
+              bodies[next].style.clipPath = clip ? circle({ ...clip, r: clip.r * 0.98 }) : 'none';
+              putBody(next, size, nx, horizon + feet * size);
+              const small = BEHIND / (BEHIND + left);
+              putHoop(hoopB, { x: nx, y: horizon + (to.y - (banks[next] - far)) * small, r: to.r * small });
+            } else if (next === mapAt) {
+              // The lace is drawn up through the hoop, which rolls to the map and opens it.
+              const roll = glide(part(t, 0.12, 0.52));
+              const open = part(t, 0.42, 1);
+              const at = { x: mix(from.x, to.x, roll), y: mix(from.y, to.y, roll), r: mix(from.r, wide ? 64 : 44, roll) };
+              at.r *= Math.pow(to.r / (wide ? 64 : 44), open * open * (3 - 2 * open));
+              show(i);
+              putHoop(hoopA, at, 360 * roll);
+              openMap(at, part(t, 0.4, 0.5));
+            } else if (back) {
+              // The map closes into the hoop; the couple come forward with it.
+              const shut = glide(part(t, 0, 0.5));
+              const come = walk(part(t, 0.34, 1));
+              const size = mix(0.5, 1, come);
+              const horizon = bank - H * 0.04;
+              const y = horizon + (to.y - (banks[next] - H * 0.04)) * size;
+              const at = { x: mix(from.x, to.x, shut), y: mix(from.y, y, shut), r: from.r * Math.pow((to.r * size) / from.r, shut) };
+              putHoop(hoopA, at);
+              openMap(at, 1 - part(t, 0.34, 0.5));
+              show(next);
+              bodies[next].style.clipPath = 'none';
+              putBody(next, size, at.x, horizon + (places[next].y + places[next].height - (banks[next] - H * 0.04)) * size);
+            } else {
+              // The hoop rolls along with the frame and becomes its rim.
+              show(i);
+              putBody(i, 1, 0, 0);
+              putHoop(hoopA, { x: mix(from.x, to.x, e), y: mix(from.y, to.y, e), r: mix(from.r, to.r, e) }, (to.x < from.x ? -360 : 360) * e);
+            }
+            bodies.forEach(world => {
+              // Parts inside may have been made visible again on the way back, so the strength goes as well.
+              world.style.opacity = seen.has(world) ? '1' : '0';
+              if (!seen.has(world)) world.style.visibility = 'hidden';
+            });
+
+            // Inside the hoop the next hour of the day has already begun.
+            const now = t === 1 ? next : i;
+            const other = skies[next] !== skies[i] && t > 0 && t < 1;
+            skies.forEach(el => (el.style.visibility = 'hidden'));
+            skies[now].style.visibility = 'visible';
+            skies[now].style.opacity = '1';
+            skies[now].style.clipPath = 'none';
+            if (other) {
+              skies[next].style.visibility = 'visible';
+              skies[next].style.opacity = through ? '1' : part(t, 0.1, 0.9).toFixed(3);
+              skies[next].style.clipPath = clip ? circle({ ...clip, r: clip.r * 0.99 }) : 'none';
+            }
+
+            // The next drawing begins as soon as it can be seen.
+            scenes.forEach(({ pen }, n) => {
+              const wanted = n < i || (n === i && !(back && t > 0)) || (n === next && t > (back ? 0.36 : 0.02)) ? 1 : 0;
+              pen?.to(n || started.current ? wanted : 0, n ? 0.85 : undefined);
+            });
+          };
+
+          tl = gsap.timeline({
             defaults: { ease: 'none' },
-            onUpdate: () => show(tl.time()),
+            onUpdate: () => {
+              progress = tl.totalProgress();
+              show(tl.time());
+              render(tl.time());
+            },
             scrollTrigger: {
               trigger: long,
               start: 'top top',
@@ -255,15 +538,27 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
               snap: {
                 inertia: false,
                 snapTo: centres.map((c, i) => (i === 0 ? 0 : i === scenes.length - 1 ? 1 : c / total)),
-                duration: { min: 0.25, max: 0.8 },
+                duration: { min: 0.3, max: 1.15 },
                 delay: 0.1,
                 ease: 'power2.inOut',
               },
             },
           });
 
-          gsap.set(holder, { ...places[0], autoAlpha: 1 });
-          let shown = layer(scenes[0]);
+          const framed = Math.max(0, scenes.findIndex(scene => !scene.drawing));
+          gsap.set(holder, { ...places[framed], rotation: scenes[framed].print ? -2.5 : 0, autoAlpha: 1 });
+          gsap.set(mat, { opacity: scenes[framed].print ? 1 : 0 });
+          let shown = layer(scenes[framed]);
+          const first = scenes[0].pen;
+          if (first) {
+            first.now(started.current ? 1 : 0);
+            firstPen.current = first;
+          }
+
+          // One landscape passes behind the whole invitation, the hills more slowly than the river bank.
+          const far = ground.querySelector<HTMLElement>('.land-far')!;
+          const near = ground.querySelector<HTMLElement>('.land-near')!;
+          [far, near].forEach(strip => tl.fromTo(strip, { x: 0 }, { x: box.clientWidth - strip.offsetWidth, duration: total }, 0));
           const covered: HTMLElement[] = [];
 
           tl.fromTo('.progress', { scaleX: 0 }, { scaleX: 1, duration: total }, 0);
@@ -271,37 +566,23 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
           scenes.slice(1).forEach((scene, i) => {
             const before = scenes[i];
             const at = REST + i * (REST + CHANGE);
-            const same = scene.fill === before.fill;
+            if (wide && (scene.right ?? 0) !== (before.right ?? 0)) tl.to('.veil', { x: `${scene.right ?? 0}vw`, duration: 0.7, ease: 'power1.inOut' }, at + 0.1);
+            if (!wide && scene.titled !== before.titled) tl.to('.garland.is-left', { yPercent: scene.titled ? -115 : 0, duration: 0.4 }, at + 0.1);
 
             // Words go up and away; the next ones rise into the same space.
             tl.to(before.leave, { y: -46, opacity: 0, duration: 0.34, stagger: { amount: 0.1 }, ease: 'power1.in' }, at);
-            if (before.handOver) tl.to(before.handOver, { opacity: 0, duration: 0.08 }, at);
+            if (before.handOver && i !== mapAt) tl.to(before.handOver, { opacity: 0, duration: 0.08 }, at);
 
-            // The light around it changes with it.
-            if (scene.air !== before.air) {
-              const next = blurred(scene.air);
-              sky.append(next);
-              tl.fromTo(next, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, at + 0.1).set(glow, { visibility: 'hidden' }, at + CHANGE);
-              glow = next;
-            }
             tl.to(shade, { opacity: shadeOf(scene.slot), duration: 0.5 }, at + (shadeOf(scene.slot) ? 0.4 : 0));
 
-            // The frame itself travels to its new place. If it is already there, it takes a breath.
-            const from = places[i];
+            // From the prints on, the frame itself travels to its new place and turns into the next thing.
             const to = places[i + 1];
-            if (Math.abs(from.x - to.x) + Math.abs(from.y - to.y) + Math.abs(from.width - to.width) < 4) {
-              tl.to(holder, { scale: 0.88, borderRadius: 44, duration: 0.42, ease: 'power2.inOut' }, at + 0.07).to(
-                holder,
-                { scale: 1, borderRadius: to.borderRadius, duration: 0.44, ease: 'power2.inOut' },
-                at + 0.49,
-              );
-            } else {
-              tl.to(holder, { ...to, rotation: scene.print ? -2.5 : 0, duration: to.width < 20 ? 0.5 : 0.86, ease: 'power2.inOut' }, at + 0.07);
-            }
-            if (scene.print || before.print) tl.to(mat, { opacity: scene.print ? 1 : 0, duration: 0.3 }, at + (scene.print ? 0.4 : 0.1));
-
-            // What it holds loses focus, and comes back as something else.
-            if (!same) {
+            if (i + 1 === mapAt) {
+              tl.to(holder, { height: 0, duration: 0.3, ease: 'power1.in' }, at).to(holder, { autoAlpha: 0, duration: 0.02 }, at + 0.29);
+            } else if (!before.drawing && !scene.drawing) {
+              tl.to(holder, { ...to, rotation: scene.print ? -2.5 : 0, duration: 0.86, ease: 'power2.inOut' }, at + 0.07);
+              if (before.print) tl.to(mat, { opacity: 0, duration: 0.3 }, at + 0.1);
+              // What it holds loses focus, and comes back as something else.
               const added: HTMLElement[] = [];
               if (isPicture(before.fill)) added.push(soft(before));
               if (isPicture(scene.fill)) added.push(soft(scene));
@@ -313,8 +594,6 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
                 const start = at + 0.08 + n * (last > 1 ? 0.25 : 0.24);
                 const duration = last > 1 ? 0.27 : 0.34;
                 tl.to(el, { autoAlpha: 1, duration }, start);
-                // A cut-out covers nothing, so what was there before has to go by itself.
-                if (before.cut || scene.cut) tl.to(n ? added[n - 1] : shown, { autoAlpha: 0, duration }, start + 0.05);
               });
               // Nothing underneath needs painting once it is covered.
               covered.push(shown, ...added.slice(0, -1));
@@ -322,16 +601,23 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
               shown = clearLayer;
             }
 
-            tl.fromTo(scene.arrive, { y: 58, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, stagger: { amount: 0.14 }, ease: 'power2.out' }, at + 0.48);
-            if (scene.handOver) tl.fromTo(scene.handOver, { opacity: 0 }, { opacity: 1, duration: 0.1 }, at + 0.94);
+            tl.fromTo(scene.arrive, { y: 58, opacity: 0 }, { y: 0, opacity: 1, duration: 0.36, stagger: { amount: 0.14 }, ease: 'power2.out' }, at + 0.5);
+            if (scene.handOver && i + 1 !== mapAt) tl.fromTo(scene.handOver, { opacity: 0 }, { opacity: 1, duration: 0.1 }, at + 0.94);
           });
           tl.to({}, { duration: REST }, total - REST);
+          render(0);
         }, page);
 
+        if (started.current) onRest();
+        else scenes[0].pen?.load();
         tell.current.onStaged(true);
-        show(0);
-        window.scrollTo({ top: keep, behavior: 'instant' });
+        window.scrollTo({ top: share === null ? keep : share * (long.offsetHeight - window.innerHeight), behavior: 'instant' });
         ScrollTrigger.refresh();
+        // Take up the same moment again at once, without passing through the scenes before it.
+        tl.totalProgress(gsap.utils.clamp(0, 1, window.scrollY / Math.max(1, long.offsetHeight - window.innerHeight)), true);
+        progress = tl.totalProgress();
+        show(tl.time());
+        render(tl.time());
       };
 
       const go = (index: number, behavior: ScrollBehavior) => {
@@ -399,6 +685,7 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
         page.removeEventListener('click', onClick);
         page.removeEventListener('focusin', onFocus);
         clear();
+        pens.forEach(pen => pen.drop());
         tell.current.onStaged(false);
       };
     });
@@ -409,7 +696,24 @@ export function Stage({ main, data, lang, open, onStaged, onNearMap, children }:
     <div ref={track} className="track">
       <div ref={stage} className="stage">
         <div ref={air} className="air" aria-hidden="true" />
-        <div ref={frame} className="frame" aria-hidden="true" />
+        <div ref={land} className="land" aria-hidden="true">
+          <img className="land-far" src="./images/far.webp" width={3000} height={500} alt="" />
+          <img className="land-near" src="./images/near.webp" width={6000} height={1000} alt="" />
+        </div>
+        <div className="veil" aria-hidden="true" />
+        <img className="garland is-left" src="./images/garland.webp" width={620} height={900} alt="" />
+        <img className="garland is-right" src="./images/garland.webp" width={620} height={900} alt="" />
+        <div ref={hoops} className="hoops" aria-hidden="true">
+          <img src="./images/hoop.webp" width={1000} height={1000} alt="" />
+          <img src="./images/hoop.webp" width={1000} height={1000} alt="" />
+        </div>
+        <div ref={worlds} className="worlds" aria-hidden="true">
+          <div className="world is-frame">
+            <div>
+              <div ref={frame} className="frame" />
+            </div>
+          </div>
+        </div>
         {children}
         <span className="progress" aria-hidden="true" />
         <span className="cue" aria-hidden="true">
